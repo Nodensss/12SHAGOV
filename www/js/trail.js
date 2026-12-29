@@ -3,6 +3,14 @@ window.createTrail = function (api) {
   'use strict';
   const { h, append, saveNow, textarea, chapters, statusOf, stepData, today } = api;
   const paths = {
+    pen: 'M4 20l4-1 13-13a2.8 2.8 0 0 0-4-4L4 15zM14 5l4 4M13 21h8',
+    play: 'M5 5a2 2 0 0 1 3-2l12 7a2.3 2.3 0 0 1 0 4L8 21a2 2 0 0 1-3-2Z',
+    expand: 'M9 4H4v5M15 4h5v5M9 20H4v-5m11 5h5v-5',
+    shrink: 'M4 9h5V4m11 5h-5V4M4 15h5v5m11-5h-5v5',
+    lock: 'M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5zM12 14v3',
+    spark: 'M12 1C13.5 9 15 10 23 12 15 14 14 15 12 23 10 15 9 14 1 12 9 10 10 9 12 1Z',
+    star: 'm12 2 3.2 6.4 7 1-5.1 5 1.2 7L12 18l-6.3 3.4 1.2-7-5.1-5 7-1Z',
+    bulb: 'M9 18c0-4-4-4-4-9a7 7 0 1 1 14 0c0 5-4 5-4 9ZM10 22h4M10 8q0-2 2-2',
     arrow: 'M4 12h16m-7-7 7 7-7 7',
     next: 'm9 6 6 6-6 6', prev: 'm15 6-6 6 6 6',
     flag: 'M5 21V4m0 1c5-5 9 4 15-1v10c-6 5-10-4-15 1',
@@ -36,11 +44,31 @@ window.createTrail = function (api) {
     return data && data.trail;
   }
   function trailLink(n) { return '#/trail/' + n; }
-  function practiceLabel(n) {
-    const t = session(n);
-    return t && t.finished ? 'Итог истории' : t ? 'Продолжить' : 'Начать шаг';
+  function art(n) {
+    return h('img', { class: 'landscape', src: 'art/chapters/' + n + '.webp', alt: '', decoding: 'async' });
   }
-  function home(current, count, hint) {
+  function scenery(n) {
+    return h('div', { class: 'scenery', 'aria-hidden': 'true' }, art(n),
+      h('div', { class: 'glints' }, Array.from({ length: 14 }, (_, i) =>
+        h('i', { style: 'left:' + (i * 43 % 90 + 5) + '%;bottom:' + (i * 19 % 65 + 8) +
+          '%;animation-delay:-' + (i * 1.7 % 6) + 's;animation-duration:' + (6 + i % 4) + 's' }))));
+  }
+  function frame(n, active, body, extra) {
+    const c = chapters[n - 1];
+    const modes = [['write', 'pen', 'Записи'], ['trail', 'play', 'История'], ['step', 'book', 'Материалы']];
+    return h('div', { class: 'chapter-frame mode-' + active, 'data-chapter': n },
+      h('div', { class: 'chapter-side' },
+        h('header', { class: 'chapter-poster' }, scenery(n),
+          h('span', { class: 'chapter-count' }, icon('flag'), 'Шаг ' + n + ' из 12'),
+          h('h2', null, c.name), h('p', null, c.lead), extra),
+        h('nav', { class: 'mode-tabs story-header', 'aria-label': 'Разделы шага' },
+          modes.map(([key, picture, label]) => h('a', {
+            href: '#/' + key + '/' + n, 'aria-current': key === active ? 'page' : null,
+            class: key === 'step' ? 'read-step' : ''
+          }, icon(picture), label)))), body);
+  }
+
+  function home(current, count, hint, progress) {
     let n = current;
     const hero = h('section', { class: 'trail-hero', 'aria-label': 'Выбранный шаг' });
     const copy = h('div', { class: 'hero-copy', 'aria-live': 'polite' });
@@ -60,13 +88,19 @@ window.createTrail = function (api) {
     function select(id, animate) {
       n = id;
       const chapter = chapters[n - 1];
+      const stats = progress(n);
+      const old = hero.querySelector('.scenery');
+      if (old) old.remove();
+      hero.setAttribute('data-chapter', n);
+      hero.insertBefore(scenery(n), copy);
       nodes.forEach((node, i) => node.setAttribute('aria-pressed', String(n === i + 1)));
       replace(copy,
         h('span', { class: 'chapter-count' }, icon('flag'), 'Шаг ' + n + ' из 12'),
         h('h2', null, chapter.name), h('p', null, chapter.lead),
         h('div', { class: 'hero-links' },
-          h('a', { class: 'trail-go', href: trailLink(n) }, practiceLabel(n), icon('arrow')),
-          h('a', { class: 'read-step', href: '#/step/' + n }, icon('book'), 'Материалы')));
+          h('a', { class: 'write-go', href: '#/write/' + n }, icon('pen'), stats.label),
+          h('a', { class: 'trail-go', href: trailLink(n) }, icon('play'), session(n) && session(n).finished ? 'Итог истории' : 'История')),
+        h('a', { class: 'read-step', href: '#/step/' + n }, icon('book'), 'Материалы шага', icon('next')));
       requestAnimationFrame(() => {
         if (!rail.isConnected) return;
         const el = nodes[id - 1];
@@ -151,15 +185,13 @@ window.createTrail = function (api) {
     const t = data.trail = normalize(data.trail, c);
     if (typeof data.takeaway !== 'string') data.takeaway = '';
     if (data.status === 'todo' && !t.finished) data.status = 'doing';
+    delete api.state().writingStep;
     api.state().trailStep = n;
     saveNow();
     const sheet = h('div', { class: 'story-sheet' });
     const labels = ['Сцена', 'Выбор', 'Для себя'];
     const meter = h('div', { class: 'story-meter' });
     const shell = h('section', { class: 'story' },
-      h('header', { class: 'story-header' },
-        h('div', null, h('span', { class: 'eyebrow' }, 'Шаг ' + n + ' из 12'), h('h2', null, c.name)),
-        h('a', { href: '#/step/' + n, class: 'read-step' }, icon('book'), 'Материалы')),
       meter, sheet,
       h('a', { href: '#/', class: 'story-pause' }, icon('pause'), 'Пауза и выход'));
     let interval;
@@ -200,7 +232,7 @@ window.createTrail = function (api) {
       const earlier = c.echo && session(c.echo.from);
       const echo = earlier && earlier.finished ? c.echo.lines[earlier.choice] : '';
       append(sheet, [
-        h('div', { class: 'story-start' }, stamp(n),
+        h('div', { class: 'story-start' },
           h('div', null, h('div', { class: 'eyebrow' }, 'История Леры'), heading(c.title), h('p', null, echo ? echo + ' ' + c.scene : c.scene))),
         h('p', { class: 'story-task' }, c.task), area, response, next
       ]);
@@ -396,7 +428,7 @@ window.createTrail = function (api) {
         h('div', { class: 'eyebrow' }, 'Беру с собой'),
         heading(c.question),
         h('p', { class: 'muted small' }, 'Ответ по желанию. Он останется в записях этого шага на устройстве.'),
-        textarea(data.takeaway, v => { data.takeaway = v; },
+        textarea(data.takeaway, v => api.setTakeaway(n, data, v),
           { placeholder: 'Моя мысль…', 'aria-label': c.question, rows: 4 }),
         data.status === 'done' ? null : h('label', { class: 'check-line' }, mark,
           h('span', null, 'Отметить шаг ' + n + ' пройденным',
@@ -412,8 +444,9 @@ window.createTrail = function (api) {
         heading(c.title), c.choices[t.choice] && h('p', null, c.choices[t.choice][1]),
         data.takeaway.trim() && h('div', { class: 'echo' }, h('strong', null, 'Беру с собой'), h('p', null, data.takeaway)),
         h('div', { class: 'story-actions' },
-          h('a', { class: 'btn', href: link ? link[0] : '#/step/' + n }, link ? link[1] : 'К записям шага'),
+          h('a', { class: 'btn', href: link ? link[0] : '#/step/' + n }, link ? link[1] : 'Материалы шага'),
           h('a', { class: 'btn primary', href: next }, n === 12 ? 'Все шаги' : 'Шаг ' + (n + 1) + ' · ' + chapters[n].name, icon('arrow'))),
+        h('a', { class: 'story-pause', href: '#/write/' + n }, icon('pen'), 'Писать шаг'),
         h('a', { class: 'story-pause', href: '#/journal/album' }, icon('book'), 'Альбом историй'),
         button('text-button', () => {
           Object.assign(t, normalize(null, c));
@@ -430,8 +463,8 @@ window.createTrail = function (api) {
       [scene, fork, reflection, end][t.stage]();
     }
     draw();
-    return shell;
+    return frame(n, 'trail', shell);
   }
 
-  return { home, play, album, stamp, practiceLabel, icon };
+  return { home, play, album, icon, frame, art };
 };

@@ -34,6 +34,7 @@
       if (s[k] && typeof s[k] === 'object' && !Array.isArray(s[k])) b[k] = s[k];
     });
     if (s.clean && typeof s.clean === 'object' && s.clean.start) b.clean = s.clean;
+    if (Number.isInteger(s.writingStep) && s.writingStep >= 1 && s.writingStep <= 12) b.writingStep = s.writingStep;
     if (Number.isInteger(s.trailStep) && s.trailStep >= 1 && s.trailStep <= 12) b.trailStep = s.trailStep;
     return b;
   }
@@ -200,15 +201,34 @@
     return parts;
   }
 
-  var trail = window.createTrail({
+  var reviewQuestions = ['Что сегодня получилось хорошо?', 'Где была резкость, избегание или невыполненное обещание?', 'Что и как можно исправить?'];
+  var api = {
+    humanDate, reviewQuestions, commitReview,
+    practice: function (n, data, touched) {
+      var build = TOOLS[C.steps[n - 1].tool];
+      return build && build(n, data, touched);
+    },
+    setTakeaway: function (n, data, text) {
+      data.takeaway = text;
+      if (n !== 10 && !text.trim() && data.page && data.page.star === C.steps[n - 1].questions.length) {
+        data.page.star = null;
+      }
+    },
     h, append, saveNow, textarea, chapters: window.CHAPTERS, statusOf, stepData, today,
     status: STATUS, state: function () { return state; },
     onExit: function (fn) { cleanup = fn; }
-  });
+  };
+  var trail = window.createTrail(api);
+  var writing = window.createWriting(api, trail);
 
   var routes = {
     '': function () { return { tab: 'home', title: '12 шагов', render: viewHome }; },
     steps: function () { return { tab: 'steps', title: 'Шаги', render: viewSteps }; },
+    write: function (p) {
+      var n = Number(p[1]);
+      if (!Number.isInteger(n) || n < 1 || n > 12) return null;
+      return { tab: 'steps', title: 'Мои записи', back: '#/', render: function () { return writing.write(n, p[2] === 'page'); } };
+    },
     trail: function (p) {
       var n = Number(p[1]);
       if (!Number.isInteger(n) || n < 1 || n > 12) return null;
@@ -244,6 +264,12 @@
     var make = routes[parts[0] || ''];
     var r = make && make(parts);
     if (!r) { location.replace('#/'); return; }
+    view.classList.toggle('chapter-view', ['step', 'trail', 'write', 'steps'].includes(parts[0]));
+    var journey = r.tab !== 'more';
+    document.body.classList.toggle('journey', journey);
+    document.querySelectorAll('meta[name=theme-color]').forEach(function (meta) {
+      meta.content = journey ? '#0c141e' : meta.dataset.system;
+    });
     view.classList.toggle('home-view', r.tab === 'home');
     document.body.classList.toggle('at-home', r.tab === 'home');
     titleEl.textContent = r.title;
@@ -265,6 +291,7 @@
   /* ================= Главная ================= */
 
   function currentStep() {
+    if (state.writingStep && statusOf(state.writingStep) !== 'done') return C.steps[state.writingStep - 1];
     var last = state.trailStep;
     var session = last && state.steps[last] && state.steps[last].trail;
     if (session && !session.finished) return C.steps[last - 1];
@@ -284,7 +311,7 @@
     var done = C.steps.filter(function (s) { return statusOf(s.n) === 'done'; }).length;
     var cur = currentStep();
 
-    var path = trail.home(cur ? cur.n : 12, done, reviewTodayHint());
+    var path = trail.home(cur ? cur.n : 12, done, reviewTodayHint(), writing.progress);
 
     var important = h('section', { class: 'card soft' },
       h('div', { class: 'eyebrow' }, 'Важно'),
@@ -377,16 +404,18 @@
 
   function viewSteps() {
     return [
-      h('p', { class: 'muted small' }, 'Описания — краткий пересказ, не официальный текст. Порядок можно соблюдать, но темп выбираете вы.'),
+      h('div', { class: 'library-heading' }, h('h2', null, 'Все шаги'),
+        h('p', { class: 'muted' }, 'Откройте любой шаг. К записям можно вернуться в дневнике.')),
       h('ul', { class: 'step-list' }, C.steps.map(function (s) {
-        var st = statusOf(s.n);
-        return h('li', { class: 'step-item ' + st }, trail.stamp(s.n),
-          h('div', { class: 'grow' },
-            h('div', { class: 'eyebrow' }, 'Шаг ' + s.n + ' · ' + STATUS[st]),
-            h('a', { class: 't', href: '#/step/' + s.n }, s.title),
-            h('div', { class: 'step-links' },
-              h('a', { href: '#/trail/' + s.n }, trail.practiceLabel(s.n), trail.icon('arrow')),
-              h('a', { href: '#/step/' + s.n }, 'Материалы'))));
+        var stats = writing.progress(s.n);
+        return h('li', { class: 'chapter-tile' },
+          h('a', { class: 'tile-cover', href: '#/write/' + s.n },
+            trail.art(s.n), h('span', { class: 'chapter-count' }, 'Шаг ' + s.n + ' · ' + STATUS[statusOf(s.n)]),
+            h('strong', null, window.CHAPTERS[s.n - 1].name),
+            h('span', null, trail.icon('pen'), stats.label, stats.written ? ' · ' + stats.written + '/' + stats.total : '')),
+          h('div', { class: 'tile-links' },
+            h('a', { href: '#/trail/' + s.n }, trail.icon('play'), 'История'),
+            h('a', { href: '#/step/' + s.n }, trail.icon('book'), 'Материалы')));
       }))
     ];
   }
@@ -427,8 +456,7 @@
       h('h2', null, s.title),
       h('p', { class: 'step-meaning' }, s.meaning),
       rich('Пересказ, не официальный текст. Официальная формулировка — в литературе АН [О2].', 'p', 'small muted'),
-      seg,
-      h('a', { class: 'btn primary block', href: '#/trail/' + n }, trail.practiceLabel(n) + ' · ' + window.CHAPTERS[n - 1].title, trail.icon('arrow')));
+      seg);
 
     var parts = [hero,
       fold('Что может помочь', 'plus', rich(s.good)),
@@ -455,17 +483,21 @@
         h('h3', null, 'Вопросы для размышления'),
         h('p', { class: 'small muted' }, 'Отвечайте своими словами и в своём темпе. Пропускать вопросы можно.'),
         s.questions.map(function (q, i) {
-          return field(q, textarea(data.answers[i], function (v) { data.answers[i] = v; touched(); }));
+          return field(q, textarea(data.answers[i], function (v) {
+            data.answers[i] = v;
+            if (!v.trim() && data.page && data.page.star === i) data.page.star = null;
+            touched();
+          }));
         })));
     }
 
-    if (data.trail || data.takeaway) {
+    if (data.trail || data.takeaway || data.page) {
       parts.push(h('section', { class: 'card stack' }, h('h3', null, 'Беру с собой'),
-        field(window.CHAPTERS[n - 1].question, textarea(data.takeaway, function (v) { data.takeaway = v; touched(); }))));
+        field(window.CHAPTERS[n - 1].question, textarea(data.takeaway, function (v) { api.setTakeaway(n, data, v); touched(); }))));
     }
 
-    var tool = s.tool && TOOLS[s.tool];
-    if (tool) parts.push(tool(n, data, touched));
+    var tool = api.practice(n, data, touched);
+    if (tool) parts.push(tool);
 
     parts.push(h('section', { class: 'card' },
       field('Свободные заметки', textarea(data.notes, function (v) { data.notes = v; touched(); }, { rows: 4 }))));
@@ -474,7 +506,7 @@
       n > 1 ? h('a', { class: 'btn', href: '#/step/' + (n - 1) }, '← Шаг ' + (n - 1)) : h('span'),
       n < 12 ? h('a', { class: 'btn', href: '#/step/' + (n + 1) }, 'Шаг ' + (n + 1) + ' →') : h('a', { class: 'btn', href: '#/journal' }, 'Дневник →')));
 
-    return parts;
+    return trail.frame(n, 'step', h('div', { class: 'step-content stack' }, parts));
   }
 
   /* ---------- инструменты шагов ---------- */
@@ -589,23 +621,29 @@
 
   var journalDate = null;
 
+  function commitReview(date, r) {
+    var empty = !r.good && !r.hard && !r.fix && !r.note && r.craving == null;
+    if (empty) delete state.reviews[date];
+    else state.reviews[date] = r;
+  }
+
   function reviewForm(date) {
     var r = state.reviews[date] || {};
-    function commit() {
-      var empty = !r.good && !r.hard && !r.fix && !r.note && r.craving == null;
-      if (empty) delete state.reviews[date];
-      else state.reviews[date] = r;
-    }
+    function commit() { commitReview(date, r); }
     function ta(key, label) {
-      return field(label, textarea(r[key], function (v) { r[key] = v; commit(); }, { rows: 2 }));
+      return field(label, textarea(r[key], function (v) {
+        r[key] = v;
+        if (!v.trim() && ['good', 'hard', 'fix', 'note'][r.star] === key) delete r.star;
+        commit();
+      }, { rows: 2 }));
     }
     var out = h('output', null, r.craving == null ? '—' : r.craving);
     var range = h('input', { type: 'range', min: 0, max: 10, step: 1, value: r.craving == null ? 0 : r.craving,
       oninput: function () { r.craving = Number(range.value); out.textContent = range.value; commit(); save(); } });
     return h('div', { class: 'stack' },
-      ta('good', 'Что сегодня получилось хорошо?'),
-      ta('hard', 'Где была резкость, избегание или невыполненное обещание?'),
-      ta('fix', 'Что и как можно исправить?'),
+      ta('good', reviewQuestions[0]),
+      ta('hard', reviewQuestions[1]),
+      ta('fix', reviewQuestions[2]),
       h('label', { class: 'field' }, h('span', null, 'Тяга сегодня (0–10): ', out), range),
       ta('note', 'Что ещё хочется отметить?'));
   }
@@ -657,7 +695,7 @@
       stepsWithNotes.length ? h('ul', { class: 'menu' }, stepsWithNotes)
         : h('p', { class: 'muted small' }, 'Ответы на вопросы и заметки из шагов появятся здесь.'));
 
-    return [current, trail.album(), past, stepNotes];
+    return [writing.shelf(), writing.collection(), current, trail.album(), past, stepNotes];
   }
 
   /* ================= Поддержка или давление ================= */

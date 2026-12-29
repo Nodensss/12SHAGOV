@@ -149,7 +149,7 @@ def verify(page, context):
     loc('.story-actions .text-button').click()
     loc('.skip-choice').click()
     assert loc('textarea').input_value() == '<em>Вывод</em>'
-    loc('.story-header a').click()
+    loc('.story-header .read-step').click()
     assert 'Старая заметка' in loc('textarea').last.input_value()
     for w in [320, 390, 600, 960, 1280]:
         page.set_viewport_size(dict(width=w, height=800))

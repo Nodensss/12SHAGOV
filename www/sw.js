@@ -1,5 +1,5 @@
 /* Офлайн-кэш для установки как веб-приложения (PWA). В APK не используется. */
-var CACHE = 'shagi-v3';
+var CACHE = 'shagi-v4';
 var FILES = [
   './',
   'index.html',
@@ -15,7 +15,10 @@ var FILES = [
   'js/chapters.js',
   'js/trail.js',
   'css/trail.css',
-  'art/valley.webp',
+  'css/writing.css',
+  'js/prompts.js',
+  'js/writing.js',
+  ...Array.from({ length: 12 }, (_, i) => 'art/chapters/' + (i + 1) + '.webp'),
   'art/entry.webp',
   'art/trail.webp',
   'fonts/manrope-cyrillic.woff2',
