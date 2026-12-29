@@ -1,5 +1,5 @@
 /* Офлайн-кэш для установки как веб-приложения (PWA). В APK не используется. */
-var CACHE = 'shagi-v2';
+var CACHE = 'shagi-v3';
 var FILES = [
   './',
   'index.html',
@@ -12,6 +12,14 @@ var FILES = [
   'fonts/cormorant-garamond-latin-600-italic.woff2',
   'fonts/cormorant-sc-cyrillic-700-normal.woff2',
   'fonts/cormorant-sc-latin-700-normal.woff2',
+  'js/chapters.js',
+  'js/trail.js',
+  'css/trail.css',
+  'art/valley.webp',
+  'art/entry.webp',
+  'art/trail.webp',
+  'fonts/manrope-cyrillic.woff2',
+  'fonts/manrope-latin.woff2',
   'js/app.js',
   'manifest.webmanifest',
   'icons/icon-192.png',

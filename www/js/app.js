@@ -34,6 +34,7 @@
       if (s[k] && typeof s[k] === 'object' && !Array.isArray(s[k])) b[k] = s[k];
     });
     if (s.clean && typeof s.clean === 'object' && s.clean.start) b.clean = s.clean;
+    if (Number.isInteger(s.trailStep) && s.trailStep >= 1 && s.trailStep <= 12) b.trailStep = s.trailStep;
     return b;
   }
 
@@ -43,6 +44,7 @@
 
   function saveNow() {
     clearTimeout(saveTimer);
+    saveTimer = null;
     try {
       localStorage.setItem(KEY, JSON.stringify(state));
       storageOk = true;
@@ -64,7 +66,7 @@
     clearTimeout(flashTimer);
     flashTimer = setTimeout(function () { savedEl.style.opacity = 0; }, 1600);
   }
-  window.addEventListener('pagehide', saveNow);
+  window.addEventListener('pagehide', function () { if (saveTimer) saveNow(); });
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'hidden' && saveTimer) saveNow();
   });
@@ -198,15 +200,31 @@
     return parts;
   }
 
+  var trail = window.createTrail({
+    h, append, saveNow, textarea, chapters: window.CHAPTERS, statusOf, stepData, today,
+    status: STATUS, state: function () { return state; },
+    onExit: function (fn) { cleanup = fn; }
+  });
+
   var routes = {
     '': function () { return { tab: 'home', title: '12 шагов', render: viewHome }; },
     steps: function () { return { tab: 'steps', title: 'Шаги', render: viewSteps }; },
+    trail: function (p) {
+      var n = Number(p[1]);
+      if (!Number.isInteger(n) || n < 1 || n > 12) return null;
+      return { tab: 'steps', title: 'История', back: '#/', render: function () { return trail.play(n); } };
+    },
     step: function (p) {
       var n = parseInt(p[1], 10);
       if (!(n >= 1 && n <= 12)) return null;
       return { tab: 'steps', title: 'Шаг ' + n, back: '#/steps', render: function () { return viewStep(n); } };
     },
-    journal: function () { return { tab: 'journal', title: 'Дневник', render: viewJournal }; },
+    journal: function (p) {
+      if (p[1] === 'album') return { tab: 'journal', title: 'Альбом', back: '#/journal', render: function () {
+        return trail.album() || h('p', null, 'Здесь появятся завершённые истории.');
+      } };
+      return { tab: 'journal', title: 'Дневник', render: viewJournal };
+    },
     more: function () { return { tab: 'more', title: 'Ещё', render: viewMore }; },
     check: function () { return { tab: 'more', title: 'Поддержка или давление?', back: '#/more', render: viewCheck }; },
     pause: function () { return { tab: 'more', title: 'Пауза', back: '#/more', render: viewPause }; },
@@ -226,6 +244,8 @@
     var make = routes[parts[0] || ''];
     var r = make && make(parts);
     if (!r) { location.replace('#/'); return; }
+    view.classList.toggle('home-view', r.tab === 'home');
+    document.body.classList.toggle('at-home', r.tab === 'home');
     titleEl.textContent = r.title;
     document.title = r.title === '12 шагов' ? '12 шагов' : r.title + ' — 12 шагов';
     currentBack = r.back || null;
@@ -245,6 +265,16 @@
   /* ================= Главная ================= */
 
   function currentStep() {
+    var last = state.trailStep;
+    var session = last && state.steps[last] && state.steps[last].trail;
+    if (session && !session.finished) return C.steps[last - 1];
+    if (session && session.finished) {
+      for (var i = 0; i < C.steps.length; i++) {
+        var next = C.steps[(last + i) % C.steps.length];
+        var data = state.steps[next.n];
+        if (statusOf(next.n) !== 'done' && !(data && data.trail && data.trail.finished)) return next;
+      }
+    }
     var doing = C.steps.filter(function (s) { return statusOf(s.n) === 'doing'; })[0];
     if (doing) return doing;
     return C.steps.filter(function (s) { return statusOf(s.n) !== 'done'; })[0] || null;
@@ -254,29 +284,7 @@
     var done = C.steps.filter(function (s) { return statusOf(s.n) === 'done'; }).length;
     var cur = currentStep();
 
-    var progress = h('section', { class: 'card stack' },
-      h('div', { class: 'row between' },
-        h('div', null, h('div', { class: 'eyebrow' }, 'Ваш путь'), h('h2', null, 'Пройдено ' + done + ' из 12')),
-        h('a', { class: 'btn sm ghost', href: '#/steps' }, 'Все шаги')
-      ),
-      h('div', { class: 'progress', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 12, 'aria-valuenow': done },
-        h('span', { style: 'width:' + (done / 12 * 100) + '%' })),
-      h('div', { class: 'dots' }, C.steps.map(function (s) {
-        return h('a', { href: '#/step/' + s.n, class: statusOf(s.n), 'aria-label': 'Шаг ' + s.n + ': ' + STATUS[statusOf(s.n)] }, s.n);
-      })),
-      cur
-        ? h('a', { class: 'btn primary block', href: '#/step/' + cur.n },
-            (statusOf(cur.n) === 'doing' ? 'Продолжить: ' : (done ? 'Дальше: ' : 'Начать: ')) + 'шаг ' + cur.n + ' — ' + cur.title)
-        : h('p', null, 'Все двенадцать шагов отмечены. Работа по шагам 10–12 обычно продолжается и дальше — в ежедневном обзоре и в жизни вне собраний.')
-    );
-
-    var quick = h('section', { class: 'stack' },
-      h('ul', { class: 'menu' },
-        h('li', null, h('a', { href: '#/journal' }, 'Вечерний обзор', h('span', { class: 's' }, reviewTodayHint()))),
-        h('li', null, h('a', { href: '#/pause' }, 'Пауза', h('span', { class: 's' }, 'Таймер тишины, молитвы или размышления'))),
-        h('li', null, h('a', { href: '#/check' }, 'Поддержка или давление?', h('span', { class: 's' }, '10 критериев из исследования')))
-      )
-    );
+    var path = trail.home(cur ? cur.n : 12, done, reviewTodayHint());
 
     var important = h('section', { class: 'card soft' },
       h('div', { class: 'eyebrow' }, 'Важно'),
@@ -284,12 +292,15 @@
       h('p', null, h('a', { href: '#/about' }, 'О приложении и исследовании'))
     );
 
-    return [progress, cleanCard(), quick, important, sosLink()];
+    return [
+      storageOk ? null : h('p', { class: 'card warn' }, 'Хранилище недоступно. Записи не сохраняются.'),
+      path, h('div', { class: 'home-extras' }, cleanCard(), important), sosLink()
+    ];
   }
 
   function reviewTodayHint() {
     var r = state.reviews[today()];
-    return r ? 'Сегодняшняя запись есть — можно дополнить' : 'Короткий самоанализ за день (шаг 10)';
+    return r ? 'Сегодняшняя запись есть — можно дополнить' : 'Короткий самоанализ за день';
   }
 
   function sosLink() {
@@ -369,10 +380,13 @@
       h('p', { class: 'muted small' }, 'Описания — краткий пересказ, не официальный текст. Порядок можно соблюдать, но темп выбираете вы.'),
       h('ul', { class: 'step-list' }, C.steps.map(function (s) {
         var st = statusOf(s.n);
-        return h('li', null, h('a', { class: 'step-item ' + st, href: '#/step/' + s.n },
-          h('span', { class: 'step-num' }, s.n),
-          h('span', { class: 'grow' }, h('span', { class: 't' }, s.title), h('br'), h('span', { class: 's' }, s.theme)),
-          st !== 'todo' ? h('span', { class: 'badge ' + st }, STATUS[st]) : null));
+        return h('li', { class: 'step-item ' + st }, trail.stamp(s.n),
+          h('div', { class: 'grow' },
+            h('div', { class: 'eyebrow' }, 'Шаг ' + s.n + ' · ' + STATUS[st]),
+            h('a', { class: 't', href: '#/step/' + s.n }, s.title),
+            h('div', { class: 'step-links' },
+              h('a', { href: '#/trail/' + s.n }, trail.practiceLabel(s.n), trail.icon('arrow')),
+              h('a', { href: '#/step/' + s.n }, 'Материалы'))));
       }))
     ];
   }
@@ -413,7 +427,8 @@
       h('h2', null, s.title),
       h('p', { class: 'step-meaning' }, s.meaning),
       rich('Пересказ, не официальный текст. Официальная формулировка — в литературе АН [О2].', 'p', 'small muted'),
-      seg);
+      seg,
+      h('a', { class: 'btn primary block', href: '#/trail/' + n }, trail.practiceLabel(n) + ' · ' + window.CHAPTERS[n - 1].title, trail.icon('arrow')));
 
     var parts = [hero,
       fold('Что может помочь', 'plus', rich(s.good)),
@@ -442,6 +457,11 @@
         s.questions.map(function (q, i) {
           return field(q, textarea(data.answers[i], function (v) { data.answers[i] = v; touched(); }));
         })));
+    }
+
+    if (data.trail || data.takeaway) {
+      parts.push(h('section', { class: 'card stack' }, h('h3', null, 'Беру с собой'),
+        field(window.CHAPTERS[n - 1].question, textarea(data.takeaway, function (v) { data.takeaway = v; touched(); }))));
     }
 
     var tool = s.tool && TOOLS[s.tool];
@@ -623,11 +643,13 @@
       var answers = Object.keys(dt.answers || {}).filter(function (k) { return (dt.answers[k] || '').trim(); }).length;
       var entries = (dt.list || []).length;
       var notes = (dt.notes || '').trim() ? 1 : 0;
-      if (!answers && !entries && !notes) return null;
+      var takeaway = typeof dt.takeaway === 'string' && dt.takeaway.trim();
+      if (!answers && !entries && !notes && !takeaway) return null;
       var bits = [];
       if (answers) bits.push(answers + ' ' + plural(answers, ['ответ', 'ответа', 'ответов']));
       if (entries) bits.push(entries + ' ' + plural(entries, ['запись', 'записи', 'записей']));
       if (notes) bits.push('заметки');
+      if (takeaway) bits.push('Беру с собой');
       return h('li', null, h('a', { href: '#/step/' + s.n }, 'Шаг ' + s.n + ' — ' + s.title, h('span', { class: 's' }, bits.join(', '))));
     }).filter(Boolean);
 
@@ -635,7 +657,7 @@
       stepsWithNotes.length ? h('ul', { class: 'menu' }, stepsWithNotes)
         : h('p', { class: 'muted small' }, 'Ответы на вопросы и заметки из шагов появятся здесь.'));
 
-    return [current, past, stepNotes];
+    return [current, trail.album(), past, stepNotes];
   }
 
   /* ================= Поддержка или давление ================= */
@@ -958,7 +980,7 @@
       h('section', { class: 'card stack' },
         h('h3', null, 'Что это'),
         h('p', null, 'Личный офлайн-дневник для работы по 12 шагам. К каждому шагу — краткий пересказ, возможная польза и риски, «здоровое прочтение», опыт участников и вопросы для размышления.'),
-        rich('Материалы взяты из обзора «12 шагов „Анонимных Наркоманов“: польза, критика и опыт участников» (31.10.2026): официальные документы АН, научные работы, пресса и форумы [Н1][Н4][О3].')),
+        rich('Сюжетные истории о Лере вымышлены. Материалы для чтения взяты из обзора «12 шагов „Анонимных Наркоманов“: польза, критика и опыт участников» (31.10.2026): официальные документы АН, научные работы, пресса и форумы [Н1][Н4][О3].')),
       h('section', { class: 'card stack' },
         h('h3', null, 'Чем приложение не является'),
         h('p', null, 'Это не официальное приложение АН и не официальный текст шагов. Это не лечение и не замена врачу, психотерапевту или юристу.'),

@@ -21,7 +21,7 @@
   /* ---------------- настройки ---------------- */
 
   function settings() {
-    var s = { auto: true, sound: true };
+    var s = { auto: false, sound: true };
     try {
       var raw = JSON.parse(localStorage.getItem(KEY) || '{}');
       if (typeof raw.auto === 'boolean') s.auto = raw.auto;
