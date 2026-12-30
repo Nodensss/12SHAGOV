@@ -266,16 +266,49 @@ function stepSection(step) {
     }).join('') + '</div></section>';
 }
 
+function titleScreen(){
+  const started=Object.keys(game.chapters).length||Object.keys(game.fights).length;
+  return `<section class="title-screen"><div class="g-eyebrow">Истории одного двора · 12 шагов</div>
+    <h1 tabindex="-1">Истории<br>одного двора</h1>
+    <nav aria-label="Главное меню">
+    ${started?'<button data-act="resume">Продолжить</button>':''}
+    <button data-act="begin">Начать историю</button><button data-act="path">Мой путь</button>
+    <button data-act="diary">Дневник</button><button data-act="world">Карта мира</button>
+    <button data-act="bag">Рюкзак</button><button data-act="gallery">Воспоминания</button>
+    <button data-act="settings">Настройки</button>${desktop?'<button data-act="exit">Выход</button>':''}</nav></section>`;
+}
+function begin(){
+  const first=index.chapters[0].id;
+  const start=()=>{
+    if(game.chapters[first]){
+      if(!confirm('Начать первую главу заново? Её выборы будут заменены. Дневник сохранится.'))return;
+      actions.restart(first);
+    }else startChapter(first);
+  };
+  try{if(localStorage.getItem('yard-intro')||!moving())return start()}catch{return start()}
+  const film=document.createElement('dialog');film.className='intro';
+  film.innerHTML='<div><strong>Двенадцать шагов</strong><p>'+Array.from({length:12},(_,i)=>i+1).join(' · ')+'</p></div><button class="g-btn g-secondary">Пропустить</button>';
+  document.body.append(film);film.showModal();
+  const timer=setTimeout(()=>film.close(),5800);
+  film.querySelector('button').onclick=()=>film.close();
+  film.onclose=()=>{clearTimeout(timer);film.remove();try{localStorage.setItem('yard-intro','1')}catch{} start()};
+}
+function resume(){
+  const have=picked(game);
+  const next=index.chapters.find(i=>!have.has(i.id)&&!isLocked(i,game)&&(!index.steps.find(s=>s.id===i.step)?.after||have.has(index.steps.find(s=>s.id===i.step).after)));
+  if(!next)return actions.path();
+  if(next.type==='fight'||next.type==='trial')actions[next.type](next.id);
+  else startChapter(next.id);
+}
+
 function menu() {
   const later = Object.values(game.journal).filter(e => e.later && !e.text).length;
   const saved = Object.values(game.journal).filter(e => e.text).length;
   const variant = vocab.variants.find(v => v.id === game.variant), found = itemsOf(items, game).filter(i => i.found).length;
   const steps = index.steps || [{ id: 1, title: 'Шаг первый', name: '', layout: 'path' }];
   return '<header class="g-top"><a class="g-back" href="../">← Свой путь</a></header>' +
-    '<main class="g-main g-menu"><div class="g-eyebrow">Сюжетная игра · 12 шагов</div><h1 tabindex="-1">Истории<br>одного двора</h1>' +
-    '<p class="g-lead">Сцены, где решаешь ты. У каждого шага свои правила. В конце сцены — страница личного дневника, которую можно оставить пустой.</p>' +
-    levelBar() + '<div class="g-row g-wrap g-tools"><button class="g-btn g-secondary" data-act="bag">Рюкзак · ' + found + ' из ' + items.length + '</button>' +
-    '<button class="g-btn g-secondary" data-act="diary">Дневник' + (saved || later ? ' · ' + [saved ? saved + ' зап.' : '', later ? later + ' отл.' : ''].filter(Boolean).join(', ') : '') + '</button></div>' +
+    '<main class="g-main g-menu">'+titleScreen()+'<section id="journey"><h2>Мой путь</h2>'+levelBar()+
+    '<p class="g-lead">Рюкзак · '+found+' из '+items.length+' · Дневник · '+saved+' записей · '+later+' отложено</p></section>' +
     steps.map(stepSection).join('') +
     (index.nextStep ? '<div class="g-card g-card-off g-next-step"><span class="g-step">Дальше</span><strong>' + h(index.nextStep.title) + '</strong><small>' + h(index.nextStep.teaser) + '</small></div>' : '') +
     '<div class="g-row g-wrap"><button class="g-btn g-quiet" data-act="variant">Герой: ' + h(variant ? variant.label : 'выбрать') + '</button>' +
@@ -652,6 +685,7 @@ function soundButton() {
 function ambienceFor() {
   const map = soundMap.ambience || {};
   if (view.name === 'fight') return battle && !battle.over ? map.fight : null;
+  if(view.name==='menu')return 'rain';
   if (view.name !== 'play') return null;
   const scene = game.chapters[view.id]?.scene;
   return map.scenes?.[view.id]?.[scene] ?? map.chapters?.[view.id] ?? null;
@@ -699,6 +733,10 @@ function dropBattle() {
 }
 
 const actions = {
+  begin,resume,
+  path:()=>root.querySelector('#journey').scrollIntoView(),
+  world:()=> (root.querySelector('.g-section-map')||root.querySelector('.g-section:nth-of-type(4)')||root.querySelector('#journey')).scrollIntoView(),
+  gallery:()=>go({name:'gallery'}),
   settings: () => settings(game,next=>{game=next}),
   exit: () => {if(desktop)window.close()},
   'map-view': id => {

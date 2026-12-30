@@ -10,3 +10,17 @@ body{background:transparent;--bg:#101a23;--panel:#1b2a34;--panel-2:#253745;--lin
 @media(min-width:960px){.game:not([data-view=variant],[data-view=fight]){max-width:48rem}.game[data-view=menu]{max-width:none;background:transparent}.g-menu{padding:0}.g-menu>:not(.title-screen){width:min(46rem,95vw);margin-inline:auto;background:#101b25f7;padding:1.6rem;margin-block:0}.game[data-view=menu]>.g-top{background:#0b152063;border:0;position:relative}}
 .still *, .still *:before,.still *:after {animation-play-state:paused!important}
 html[data-motion=off] *,html[data-quality=low] *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+.title-screen{min-height:calc(100svh - 3.25rem);padding:6vh 8vw;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;background:linear-gradient(90deg,#08111cbf,transparent 70%)}
+.title-screen h1{font-size:clamp(2.7rem,5.6vw,6.6rem);line-height:1.02;color:#fff4db;text-shadow:0 3px 22px #080f18;margin:1.2rem 0 2rem;animation:arrive 1s ease-out}
+.title-screen nav{display:grid;justify-items:start;gap:.12rem}
+.title-screen button{font:500 1.12rem Georgia,serif;background:none;border:none;padding:.48rem 0;min-height:42px;text-shadow:0 2px 6px black;text-align:left;transition:transform .3s,color .3s}
+.title-screen button:first-child{color:#ffda92;font-size:1.4rem}
+.title-screen button:hover,.title-screen button:focus-visible{color:#ffda92;transform:translateX(.55rem)}
+@keyframes arrive{from{opacity:0;transform:translateY(.6rem)}}
+@media(max-width:959px){.game[data-view=menu]{background:transparent}.g-menu{padding:0}.title-screen{padding:1.5rem;background:linear-gradient(90deg,#060e19cf,transparent)}.g-menu>:not(.title-screen){margin:0;padding:1rem;background:#101b25f7}}
+.intro{margin:0;max-width:none;max-height:none;width:100%;height:100%;border:0;background:#03070a url('./art/wide-yard.webp') 66% center/cover;animation:opening 5.8s both}
+.intro div{width:min(90%,31rem);margin:30vh auto;padding:2rem;color:#36291c;background:linear-gradient(90deg,#efdcb9,#dbc59e 49%,#b5a080 50%,#efdcb9 53%);font:1.4rem Georgia,serif;animation:pages 5s both}
+.intro button{position:absolute;bottom:2rem;right:2rem}
+@keyframes opening{0%{background-color:black;background-blend-mode:multiply}50%{background-size:auto 115%}100%{background-image:url('./art/wide-room.webp')}}
+@keyframes pages{0%,55%{opacity:0;transform:perspective(550px) rotateY(86deg)}100%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.title-screen h1,#world *,#world *:after{animation:none;transition:none}}
