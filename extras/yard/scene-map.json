@@ -1,0 +1,17 @@
+{
+  "step01-only-once": {"s1-morning": "1-01-only-once"},
+  "fight01-whisper": {"*": "1-02-foe-whisper"},
+  "step01-stash": {"s2-find": "1-03-stash", "s3a-keep": "1-03-stash"},
+  "fight02-stash": {"*": "1-04-foe-stash"},
+  "step01-sister": {"s2-talk": "1-05-sister", "s4-list": "1-05-sister"},
+  "fight03-company": {"*": "1-06-foe-company"},
+  "step01-door": {"s1-seven": "1-07-door", "s2-porch": "1-07-door", "s3a-inside": "1-10-hope"},
+  "fight04-craving": {"*": "1-08-foe-craving"},
+  "trial01-trap": {"*": "1-09-trap"},
+  "step02-group": {"g1": "2-01-group", "g2": "2-02-stepanych"},
+  "step02-bench": {"b1": "2-03-bench", "b2": "2-03-bench"},
+  "step02-lena": {"l1": "2-04-lena", "l2": "2-05-timka"},
+  "step02-river": {"r1": "2-06-river", "r2": "2-06-river"},
+  "step02-morning": {"m1": "2-07-morning", "m2": "2-07-morning"},
+  "step02-night": {"n1": "2-08-night", "n2": "2-09-backpack", "n3": "2-10-dawn"}
+}
