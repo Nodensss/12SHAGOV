@@ -4,3 +4,5 @@
 01 — аудит завершён. main 34ff290, npm test 74/74, Chrome :4187/game/, снимок /tmp/opencode/base.png. В main нет зависимостей/lock для npm ci. См. DESKTOP_TEST_REPORT.md. Далее 02 (78–102): проверить PR.
 
 02 — готово. PR #2 открыт, перенесён a6982ea поверх main (40aa3cc), extras, public/game, sw, tests и CI. npm test 75/75: 20/42/8. Git без имени — коммиты с разовой идентификацией агента. Далее 03 (104–122): платформа.
+
+03 — добавлены desktop/main.cjs, иконка, platform.js, настройки и перенос v1, sw.js. node --check; упаковка и запуск ожидают этапа 21. Далее 04 (124–167): композиции.

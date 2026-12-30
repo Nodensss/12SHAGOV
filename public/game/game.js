@@ -1,3 +1,4 @@
+import {desktop, settings} from "./platform.js";
 import {
   wordsOf, requestDraft, changeRequest, canLeaveRequest, leaveRequest, requestText,
   advance, answerLater, choose, deleteEntry, fill, freshGame, GAME_KEY, depthOf, isLocked, itemsOf, leaveJournal, linesOf, loadGame, markDone, picked, scaledSkills,
@@ -696,6 +697,8 @@ function dropBattle() {
 }
 
 const actions = {
+  settings: () => settings(game,next=>{game=next}),
+  exit: () => {if(desktop)window.close()},
   'map-view': id => {
     if (id !== 'map' && id !== 'tiles') return;
     mapView = id;

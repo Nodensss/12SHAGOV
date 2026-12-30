@@ -672,3 +672,7 @@ html:has(.g-viewer[open]) { overflow: hidden; }
 .g-viewer header button { font-size: .82rem; border-color: #4a5a4a; color: white; }
 .g-viewer header button span { font-size: 1.3rem; line-height: 1; }
 .g-viewer yard-picture { flex: 1; min-height: min(26rem, 115vw); }
+.yard-panel {width:min(28rem,95vw);background:#17242d;color:#fff4db;border:1px solid #ad8e61;border-radius:1rem}
+.yard-panel::backdrop {background:#080e18ce}
+.yard-panel form,.yard-panel label {display:grid;gap:.65rem;overflow-wrap:anywhere;min-width:0}
+.yard-panel label {display:block}.yard-panel input,.yard-panel select {max-width:100%;font:inherit}
