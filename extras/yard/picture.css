@@ -32,5 +32,5 @@ p { margin:0 0 12px; color:#e4e6dc; font-size:.94rem; line-height:1.43; white-sp
   p { font-size:.87rem; line-height:1.35; }
 }
 @media(prefers-reduced-motion:reduce) { *, *::before { animation:none !important; transition:none !important; } }
-.frame{transition:transform .65s ease}.frame.zoomed{transform:scale(1.13)}.mark:hover,.mark:focus-visible{filter:drop-shadow(0 0 8px #fff3ae);cursor:zoom-in}
+.frame.zoomed{transition:transform .42s ease;transform:scale(1.13)}.mark:hover,.mark:focus-visible{filter:drop-shadow(0 0 8px #fff3ae);cursor:zoom-in}
 @media(prefers-reduced-motion:reduce){.frame.zoomed{transition:none;transform:none}}

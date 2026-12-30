@@ -107,3 +107,28 @@ export function mapCamera(map){
   layer.onkeydown=e=>{if(!e.key.startsWith('Arrow'))return;e.preventDefault();x+=e.key==='ArrowRight'?-35:e.key==='ArrowLeft'?35:0;y+=e.key==='ArrowDown'?-35:e.key==='ArrowUp'?35:0;update()};
   layer.onfocusin=e=>{if(e.target.matches('button')&&zoom>1){x=(map.clientWidth/2-e.target.offsetLeft)*zoom;y=(map.clientHeight/2-e.target.offsetTop)*zoom;update()}};
 }
+
+// Optional room observations are presentation only. They never access the save.
+export function detailButton(header,detail,play){
+  if(!header||!detail)return;
+  const [name,note,path]=detail;
+  const button=document.createElement('button');button.className='detail-button';
+  button.textContent=name;button.title='Рассмотреть: '+name;
+  header.insertBefore(button,header.querySelector('.g-sound'));
+  button.onclick=()=>{
+    const modal=document.createElement('dialog');modal.className='yard-panel observation';
+    modal.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true"><path/></svg><h2></h2><p></p><button class="g-btn g-primary">Вернуться</button>';
+    modal.querySelector('path').setAttribute('d',path);
+    modal.querySelector('h2').textContent=name;modal.querySelector('p').textContent=note;
+    const state='detail-'+performance.now();
+    const back=()=>modal.close();
+    modal.querySelector('button').onclick=back;
+    modal.onclose=()=>{
+      removeEventListener('popstate',back);
+      if(history.state?.detail===state)history.back();
+      modal.remove();button.focus({preventScroll:true});
+    };
+    document.body.append(modal);modal.showModal();play();
+    history.pushState({detail:state},'');addEventListener('popstate',back);
+  };
+}

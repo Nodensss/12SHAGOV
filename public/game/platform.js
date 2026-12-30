@@ -13,6 +13,20 @@ function fullscreen(){
   (document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{});
 }
 window.addEventListener('keydown',e=>{if(e.key==='F11'&&!desktop&&document.fullscreenEnabled){e.preventDefault();fullscreen()}});
+export function readBackup(source){
+  const raw=JSON.parse(source);
+  const dict=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
+  if(raw?.version!==1||!['chapters','journal','fights'].every(k=>dict(raw[k])))throw Error('version');
+  for(const key of ['chapters','journal','fights']){
+    for(const [id,value] of Object.entries(raw[key])){
+      if(!dict(value)||!id||id in Object.prototype)throw Error('entry');
+      if(key==='journal'&&['text','draft'].some(k=>value[k]!==undefined&&(typeof value[k]!=='string'||value[k].length>20000)))throw Error('note');
+    }
+  }
+  const next=normalizeGame(raw);
+  if(raw.battle&&!next.battle)throw Error('battle');
+  return next;
+}
 export function settings(game,replace,soundEngine){
   const panel=document.createElement('dialog');
   panel.className='yard-panel';
@@ -45,9 +59,7 @@ export function settings(game,replace,soundEngine){
     const f=e.target.files[0]; if(!f)return;
     try {
       if(f.size>16000000)throw Error();
-      const raw=JSON.parse(await f.text());
-      if(raw.version!==1||!['chapters','journal','fights'].every(k=>raw[k]&&typeof raw[k]==='object'&&!Array.isArray(raw[k])))throw Error();
-      const next=normalizeGame(raw);
+      const next=readBackup(await f.text());
       if(!confirm('Заменить прогресс и дневник данными из файла?'))return;
       if(!saveGame(next))throw Error();replace(next);location.reload();
     }catch{form.querySelector('output').textContent='Не удалось восстановить копию. Проверьте файл и место.'}

@@ -1,4 +1,4 @@
-import {paint,moving,impact,mapCamera} from "./world.js";
+import {paint,moving,impact,mapCamera,detailButton} from "./world.js";
 import {desktop, settings,prefs} from "./platform.js";
 import {
   wordsOf, requestDraft, changeRequest, canLeaveRequest, leaveRequest, requestText,
@@ -11,6 +11,7 @@ import {
 import { canUse, playTurn, restoreBattle, skillsOf, startBattle, validateFight } from './battle.js';
 import { createSound } from './sound.js';
 
+let details={};
 const root = document.querySelector('#game');
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   navigator.serviceWorker.register(new URL('../sw.js', import.meta.url)).catch(() => {});
@@ -705,6 +706,7 @@ function render() {
   mapCamera(root.querySelector(".g-courtyard"));
   const stageId=game.chapters[view.id]?.scene;
   document.body.dataset.scene=stageId||"";
+  if(view.name==='play'&&root.querySelector('.g-log'))detailButton(root.querySelector('.g-top'),details[view.id]?.[stageId],()=>sound.play('choice'));
   if(view.id==="step02-night"&&stageId==="n2"){
     const found=itemsOf(items,game).filter(i=>i.kind==="support"&&i.step===2&&i.found);
     root.querySelector(".g-log")?.insertAdjacentHTML("afterbegin",`<div class="keepsakes">${found.map(i=>iconHtml(i,"g-find-icon")).join("")}</div>`);
@@ -953,9 +955,10 @@ async function boot() {
   try {
     [index, vocab, { skills }, { items }] = await Promise.all([json('./data/episodes.json'), json('./data/vocab.json'), json('./data/skills.json'), json('./data/items.json')]);
     // Без файла настроек звука игра остаётся рабочей: просто без фонов.
-    [soundMap, yard] = await Promise.all([
+    [soundMap, yard,details] = await Promise.all([
       json('./data/sounds.json').catch(() => ({})),
-      json('./data/yard.json').catch(() => null)
+      json('./data/yard.json').catch(() => null),
+      json('./data/details.json').catch(()=>({}))
     ]);
     sound.configure({...soundMap,...prefs});
     const problems = validateVocab(vocab);
