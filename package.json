@@ -26,6 +26,7 @@
   "author": "12SHAGOV",
   "build": {
     "appId": "org.12shagov.yard",
+    "toolsets": { "wine": "1.0.1" },
     "productName": "Истории одного двора",
     "directories": {
       "output": "release"

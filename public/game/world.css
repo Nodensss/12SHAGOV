@@ -91,3 +91,8 @@ body[data-theme=Ветер] #world>div{filter:brightness(1.3) saturate(.72)}
 .observation svg{display:block;width:8rem;margin:2rem auto;fill:none;stroke:#eec984;stroke-width:1.2;stroke-linecap:round;filter:drop-shadow(0 4px 8px #000);animation:arrive .65s}
 .g-entry .g-step,.g-journal .g-step{color:#6b461b}.g-journal .g-lead,.g-journal .g-question,.g-entry .g-text{color:#332619}
 .g-entry textarea::placeholder,.g-journal textarea::placeholder{color:#6e6453}
+@media(max-width:480px){
+ .g-top:has(.detail-button){padding-inline:.4rem;gap:.22rem}
+ .g-top:has(.detail-button) .g-scene{font-size:.76rem;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .g-top .detail-button{padding:.1rem .25rem}
+}

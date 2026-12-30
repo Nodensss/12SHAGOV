@@ -30,6 +30,7 @@ jobs:
           sleep 2
           python tests/game-art-flow.py
           python tests/game-desktop-flow.py
+          python tests/game-recovery-flow.py
           python tests/game-sound-flow.py
           python tests/game-background-flow.py
           python tests/game-map-flow.py
