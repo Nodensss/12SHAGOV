@@ -69,3 +69,14 @@ body[data-chapter=step02-group]{--tone:#e3a745}body[data-chapter=step02-lena]{--
 body[data-chapter=step02-night] #world>div{filter:brightness(.42)}
 body[data-chapter=step02-night][data-scene=n3] #world>div{filter:sepia(.52) brightness(1.38);transition-duration:6s}
 .keepsakes{display:flex;justify-content:center;gap:.4rem}
+.g-journal,.g-diary,.g-entry{animation:arrive .4s ease-out}
+.g-journal,.g-entry{background:linear-gradient(90deg,#c8af85,#fff1ce 4%,#f6e5c4);color:#322216;--muted:#534538;--ink:#221c18;--sage:#324f47;--danger:#8e2414;--focus:#794023;box-shadow:0 12px 30px #040b1566}
+.g-journal textarea,.g-entry textarea{width:100%;font:1.04rem/1.8 'Segoe UI',sans-serif;color:#231f18;background:repeating-linear-gradient(#fff5d8 0 calc(1.8em - 1px),#bea988 calc(1.8em - 1px) 1.8em);border:1px solid #bca577;caret-color:#302015}
+.g-entry .g-secondary{background:#33483c;color:white}.writer{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin:.5rem 0}.writer summary{cursor:pointer}.writer .g-link{color:#29423d}.writer details{font-size:.87rem}
+textarea.book-type{font:1.2rem/1.8 Georgia,serif}.writing,.g-entry:fullscreen,.g-journal:fullscreen{position:fixed;inset:0;z-index:5;overflow:auto;margin:0;padding:4vh max(5vw,calc((100vw - 48rem)/2));border-radius:0}
+.writing textarea,.g-entry:fullscreen textarea,.g-journal:fullscreen textarea{height:55dvh}
+body:has(textarea:focus) #world canvas{display:none}
+.photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(9rem,100%),1fr));gap:1rem}
+.photos button{background:#e8d9ba;color:#282018;max-width:15rem;padding:.5rem;box-shadow:0 8px 18px #0006;border:none}.photos img{width:100%;display:block;margin-bottom:.3rem}
+button.g-find{text-align:left;transition:transform .35s}.photos button:hover,button.g-find:hover{transform:translateY(-3px);box-shadow:0 0 1.2rem #e2b47440}
+.object{text-align:center}.object .g-find-icon{width:10rem;height:10rem;margin:1rem auto;filter:drop-shadow(0 10px 12px #0008)}

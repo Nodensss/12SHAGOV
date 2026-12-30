@@ -31,7 +31,7 @@ function refresh(){
   const hd=(wide.matches||desktop)&&!['low','medium'].includes(prefs.quality);
   scene.style.setProperty('--wide',hd?`url('../hd/${mode==='yard'?'yard':'room'}.webp')`:'none');
   canvas.width=Math.min(innerWidth,1600);canvas.height=Math.min(innerHeight,1000);
-  const active=!document.hidden&&moving()&&!document.querySelector('dialog[open]');
+  const active=!document.activeElement?.matches("textarea")&&!document.hidden&&moving()&&!document.querySelector('dialog[open]');
   document.body.classList.toggle('still',!active);
   if(active&&ctx)raf=requestAnimationFrame(draw);
 }
@@ -46,6 +46,8 @@ window.addEventListener('pointermove',e=>{
   if(!moving()||!wide.matches||e.pointerType!=='mouse')return;
   scene.style.setProperty('--pan',`${(e.clientX/innerWidth-.5)*18}px`);
 });
+document.addEventListener("focusin",e=>{if(e.target.matches("textarea"))refresh()});
+document.addEventListener("focusout",e=>{if(e.target.matches("textarea"))refresh()});
 window.addEventListener('resize',refresh);reduced.addEventListener('change',refresh);
 document.addEventListener('visibilitychange',refresh);
 new MutationObserver(refresh).observe(document.documentElement,{attributes:true,attributeFilter:['data-quality','data-motion']});
