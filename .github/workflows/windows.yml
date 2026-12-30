@@ -1,0 +1,40 @@
+name: Windows x64
+on:
+  push:
+    branches: [feature/desktop-cinematic-rpg]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run desktop:test
+      - run: npm run desktop:build
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Test packaged and installed application
+        shell: pwsh
+        run: |
+          function Smoke($exe) {
+            $p = Start-Process $exe -ArgumentList '--yard-test' -Wait -PassThru
+            if ($p.ExitCode -ne 0) { throw "Smoke failed: $($p.ExitCode)" }
+          }
+          Smoke 'release/win-unpacked/Истории одного двора.exe'
+          $setup = (Get-ChildItem release/Yard-Setup-*.exe).FullName
+          $dest = Join-Path $env:RUNNER_TEMP 'YardInstalled'
+          $p = Start-Process $setup -ArgumentList '/S',"/D=$dest" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw 'Install failed' }
+          Smoke "$dest/Истории одного двора.exe"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Yard-Windows-x64-unsigned
+          path: release/Yard-*.exe
+          if-no-files-found: error
