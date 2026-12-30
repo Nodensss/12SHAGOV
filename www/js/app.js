@@ -265,6 +265,8 @@
     var r = make && make(parts);
     if (!r) { location.replace('#/'); return; }
     view.classList.toggle('chapter-view', ['step', 'trail', 'write', 'steps'].includes(parts[0]));
+    if (['write', 'trail', 'step'].includes(parts[0])) document.body.dataset.scene = parseInt(parts[1], 10);
+    else delete document.body.dataset.scene;
     var journey = r.tab !== 'more';
     document.body.classList.toggle('journey', journey);
     document.querySelectorAll('meta[name=theme-color]').forEach(function (meta) {
@@ -408,9 +410,9 @@
         h('p', { class: 'muted' }, 'Откройте любой шаг. К записям можно вернуться в дневнике.')),
       h('ul', { class: 'step-list' }, C.steps.map(function (s) {
         var stats = writing.progress(s.n);
-        return h('li', { class: 'chapter-tile' },
+        return h('li', { class: 'chapter-tile', 'data-chapter': s.n },
           h('a', { class: 'tile-cover', href: '#/write/' + s.n },
-            trail.art(s.n), h('span', { class: 'chapter-count' }, 'Шаг ' + s.n + ' · ' + STATUS[statusOf(s.n)]),
+            trail.art(s.n), h('span', { class: 'chapter-count' }, trail.emblem(s.n), 'Шаг ' + s.n + ' · ' + STATUS[statusOf(s.n)]),
             h('strong', null, window.CHAPTERS[s.n - 1].name),
             h('span', null, trail.icon('pen'), stats.label, stats.written ? ' · ' + stats.written + '/' + stats.total : '')),
           h('div', { class: 'tile-links' },

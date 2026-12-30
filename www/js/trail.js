@@ -27,7 +27,12 @@ window.createTrail = function (api) {
     return h('span', { class: 'trail-icon', 'aria-hidden': 'true',
       html: '<svg viewBox="0 0 24 24"><path d="' + paths[key] + '"/></svg>' });
   }
+  function emblem(n) {
+    return h('span', { class: 'trail-icon emblem', 'aria-hidden': 'true',
+      html: '<svg viewBox="0 0 24 24"><path d="' + window.SCENES[n - 1].glyph + '"/></svg>' });
+  }
   function stamp(n) {
+    if (n === 1) return h('span', { class: 'stamp first-stamp', 'aria-hidden': 'true' });
     const x = (n - 1) % 4, y = Math.floor((n - 1) / 4);
     return h('span', { class: 'stamp', 'aria-hidden': 'true',
       style: 'background-position:' + (x * 100 / 3) + '% ' + (y * 50) + '%' });
@@ -48,10 +53,11 @@ window.createTrail = function (api) {
     return h('img', { class: 'landscape', src: 'art/chapters/' + n + '.webp', alt: '', decoding: 'async' });
   }
   function scenery(n) {
-    return h('div', { class: 'scenery', 'aria-hidden': 'true' }, art(n),
-      h('div', { class: 'glints' }, Array.from({ length: 14 }, (_, i) =>
-        h('i', { style: 'left:' + (i * 43 % 90 + 5) + '%;bottom:' + (i * 19 % 65 + 8) +
-          '%;animation-delay:-' + (i * 1.7 % 6) + 's;animation-duration:' + (6 + i % 4) + 's' }))));
+    const weather = window.SCENES[n - 1].weather;
+    return h('div', { class: 'scenery ' + weather, 'aria-hidden': 'true' }, art(n),
+      h('div', { class: 'glints' }, Array.from({ length: n === 1 ? 36 : 14 }, (_, i) =>
+        h('i', { style: 'left:' + (i * 43 % 96 + 2) + '%;bottom:' + (i * 19 % 86 + 6) +
+          '%;animation-delay:-' + (i * 1.7 % 6) + 's;--cycle:' + (6 + i % 4) + 's' }))));
   }
   function frame(n, active, body, extra) {
     const c = chapters[n - 1];
@@ -59,7 +65,7 @@ window.createTrail = function (api) {
     return h('div', { class: 'chapter-frame mode-' + active, 'data-chapter': n },
       h('div', { class: 'chapter-side' },
         h('header', { class: 'chapter-poster' }, scenery(n),
-          h('span', { class: 'chapter-count' }, icon('flag'), 'Шаг ' + n + ' из 12'),
+          h('span', { class: 'chapter-count' }, emblem(n), 'Шаг ' + n + ' из 12'),
           h('h2', null, c.name), h('p', null, c.lead), extra),
         h('nav', { class: 'mode-tabs story-header', 'aria-label': 'Разделы шага' },
           modes.map(([key, picture, label]) => h('a', {
@@ -92,10 +98,11 @@ window.createTrail = function (api) {
       const old = hero.querySelector('.scenery');
       if (old) old.remove();
       hero.setAttribute('data-chapter', n);
+      document.body.dataset.scene = n;
       hero.insertBefore(scenery(n), copy);
       nodes.forEach((node, i) => node.setAttribute('aria-pressed', String(n === i + 1)));
       replace(copy,
-        h('span', { class: 'chapter-count' }, icon('flag'), 'Шаг ' + n + ' из 12'),
+        h('span', { class: 'chapter-count' }, emblem(n), 'Шаг ' + n + ' из 12'),
         h('h2', null, chapter.name), h('p', null, chapter.lead),
         h('div', { class: 'hero-links' },
           h('a', { class: 'write-go', href: '#/write/' + n }, icon('pen'), stats.label),
@@ -466,5 +473,5 @@ window.createTrail = function (api) {
     return frame(n, 'trail', shell);
   }
 
-  return { home, play, album, icon, frame, art };
+  return { home, play, album, icon, frame, art, emblem };
 };

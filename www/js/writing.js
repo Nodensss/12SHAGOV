@@ -80,6 +80,7 @@ window.createWriting = function (api, trail) {
     const data = stepData(n);
     const date = today();
     const prompts = window.WRITING_PROMPTS[n - 1];
+    const scene = window.SCENES[n - 1];
     const items = questions(n);
     const total = items.length, daily = n === 10;
     const value = i => read(n, date, i);
@@ -100,7 +101,8 @@ window.createWriting = function (api, trail) {
     const stars = h('div', { class: 'sky-track', 'aria-hidden': 'true' },
       items.map(() => h('i', null, icon('spark'))));
     const label = h('span', { class: 'sky-label' });
-    const shell = frame(n, 'write', pane, h('div', { class: 'sky' }, stars, label));
+    const guide = button('guide-open', () => showGuide(), icon('bulb'), 'С чего начать?', icon('next'));
+    const shell = frame(n, 'write', pane, [h('div', { class: 'sky' }, stars, label), guide]);
     let focused = false;
     function setStar(index) {
       page.star = index;
@@ -124,7 +126,8 @@ window.createWriting = function (api, trail) {
         stars.children[i].classList.toggle('lit', on);
         stars.children[i].classList.toggle('current', i === page.index);
       });
-      label.textContent = count === total ? 'Все ответы на странице' : count ? 'Ответов ' + count + ' из ' + total : 'Можно начать с одной фразы';
+      shell.classList.toggle('has-words', count > 0);
+      label.textContent = count === total ? 'Все ответы на странице' : 'Ответов ' + count + ' из ' + total;
     }
     function focusMode(on) {
       focused = on;
@@ -137,22 +140,40 @@ window.createWriting = function (api, trail) {
       }
     }
     function escape(e) {
-      if (e.key === 'Escape' && focused) focusMode(false);
+      if (e.key !== 'Escape') return;
+      if (focused) focusMode(false);
+      else if (pane.classList.contains('choosing')) go(page.index);
     }
     document.addEventListener('keydown', escape);
     api.onExit(() => {
       document.removeEventListener('keydown', escape);
       document.body.classList.remove('ink-focus');
     });
-    function go(index) {
+    // Выбор меняет только открытый вопрос. В дневник попадает лишь текст из поля.
+    function showGuide() {
+      guide.hidden = true;
+      pane.classList.remove('collected');
+      pane.classList.add('choosing');
+      pane.replaceChildren(
+        h('div', { class: 'ink-tag' }, trail.emblem(n), api.chapters[n - 1].name),
+        h('h3', { tabindex: '-1' }, scene.ask),
+        h('p', { class: 'small muted' }, 'Выберите тему, чтобы открыть вопрос. Сам выбор не сохраняется.'),
+        h('div', { class: 'guide-options' }, scene.choices.map(([name, hint, number]) =>
+          button('guide-choice', () => go(number - 1, hint), name, icon('arrow')))),
+        button('guide-close', () => go(page.index), icon('prev'), 'Вернуться к записям')
+      );
+      pane.querySelector('h3').focus({ preventScroll: true });
+      pane.scrollIntoView({ block: 'nearest' });
+    }
+    function go(index, hint) {
       if (index === total) focusMode(false);
       page.index = index;
       saveNow();
-      draw();
+      draw(hint);
       window.scrollTo(0, 0);
       pane.querySelector('h3').focus({ preventScroll: true });
     }
-    function drawQuestion(i) {
+    function drawQuestion(i, hint) {
       const field = textarea(value(i), v => { writeValue(i, v); update(); }, {
         id: 'my-words', rows: 5, placeholder: 'Начните своими словами…', 'aria-labelledby': 'write-title'
       });
@@ -192,6 +213,7 @@ window.createWriting = function (api, trail) {
           h('span', { class: 'ink-tag' }, 'Вопрос ' + (i + 1) + ' из ' + total), expand),
         h('div', { class: 'question-jumps', role: 'group', 'aria-label': 'Перейти к вопросу' }, sections),
         h('h3', { id: 'write-title', tabindex: '-1' }, items[i]),
+        hint && h('p', { class: 'entry-hint' }, hint),
         h('div', { class: 'writing-pad' }, field,
           h('div', { class: 'pad-tools' }, sample,
             h('span', { class: 'local-note' }, icon('lock'), 'На устройстве'))),
@@ -260,11 +282,13 @@ window.createWriting = function (api, trail) {
       ]);
       pin();
     }
-    function draw() {
+    function draw(hint) {
+      guide.hidden = page.index === total;
+      pane.classList.remove('choosing');
       pane.textContent = '';
       pane.classList.toggle('collected', page.index === total);
       if (page.index === total) drawPage();
-      else drawQuestion(page.index);
+      else drawQuestion(page.index, hint);
       paintSky();
     }
     draw();
@@ -276,7 +300,7 @@ window.createWriting = function (api, trail) {
       const n = i + 1;
       const stats = progress(n);
       if (!stats.written) return null;
-      return h('a', { class: 'shelf-book', href: '#/write/' + n + '/page' },
+      return h('a', { class: 'shelf-book', 'data-chapter': n, href: '#/write/' + n + '/page' },
         trail.art(n), h('span', null, 'Шаг ' + n), h('strong', null, chapter.name));
     }).filter(Boolean);
     return links.length ? h('section', { class: 'my-books' },

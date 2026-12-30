@@ -36,18 +36,7 @@
   box-shadow: 0 0 0 3px #ffc167, 0 0 24px #f0a14350, 0 0 0 9px var(--bg);
 }
 
-[data-chapter] { --glow: #ffca7b; --shade: #13202a; --horizon: 38%; }
-[data-chapter="2"] { --glow: #ffc696; --shade: #111d3b; --horizon: 54%; }
-[data-chapter="3"] { --glow: #f9d991; --shade: #162823; }
-[data-chapter="4"] { --glow: #a6e2fc; --shade: #13263c; --horizon: 16%; }
-[data-chapter="5"] { --glow: #ffc196; --shade: #261d31; }
-[data-chapter="6"] { --glow: #b6e796; --shade: #0c2b25; }
-[data-chapter="7"] { --glow: #ffcb91; --shade: #15252f; }
-[data-chapter="8"] { --glow: #ffd081; --shade: #33251d; --horizon: 63%; }
-[data-chapter="9"] { --glow: #a5e5e6; --shade: #0b272d; --horizon: 56%; }
-[data-chapter="10"] { --glow: #ffb071; --shade: #2b1d30; --horizon: 51%; }
-[data-chapter="11"] { --glow: #94f5df; --shade: #091c3a; --horizon: 12%; }
-[data-chapter="12"] { --glow: #ffca86; --shade: #261d36; --horizon: 20%; }
+[data-chapter] { --horizon: 38%; }
 .scenery, .landscape, .glints, .scenery::after {
   position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
 }

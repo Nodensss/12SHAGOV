@@ -1,0 +1,310 @@
+/* Палитра страницы меняется вместе с выбранным пейзажем. */
+:is([data-scene="1"], [data-chapter="1"]) {
+  --night: #050a0e; --sheet: #0c151c; --raised: #15252f; --edge-color: #263945;
+  --glow: #ffba68; --shade: #051119; --horizon: 44%; --line-light: #a4d5e6;
+}
+:is([data-scene="2"], [data-chapter="2"]) {
+  --night: #0e0e23; --sheet: #1a1b37; --raised: #292a4d; --edge-color: #393957;
+  --glow: #ffd18f; --shade: #111534; --horizon: 54%; --line-light: #d7bcff;
+}
+:is([data-scene="3"], [data-chapter="3"]) {
+  --night: #091812; --sheet: #12281f; --raised: #223b2e; --edge-color: #365041;
+  --glow: #f9d991; --shade: #10251c; --line-light: #cfe7bc;
+}
+:is([data-scene="4"], [data-chapter="4"]) {
+  --night: #081522; --sheet: #102334; --raised: #20394c; --edge-color: #365367;
+  --glow: #a6e2fc; --shade: #13263c; --horizon: 16%; --line-light: #c1e6ff;
+}
+:is([data-scene="5"], [data-chapter="5"]) {
+  --night: #1b1018; --sheet: #2b1c28; --raised: #422b38; --edge-color: #58404d;
+  --glow: #ffc196; --shade: #261d31; --line-light: #ffcfc6;
+}
+:is([data-scene="6"], [data-chapter="6"]) {
+  --night: #041911; --sheet: #102a22; --raised: #204035; --edge-color: #2e5443;
+  --glow: #b6e796; --shade: #0c2b25; --line-light: #91e2ba;
+}
+:is([data-scene="7"], [data-chapter="7"]) {
+  --night: #10181b; --sheet: #1a282b; --raised: #283d41; --edge-color: #405358;
+  --glow: #ffcb91; --shade: #15252f; --line-light: #cee3e1;
+}
+:is([data-scene="8"], [data-chapter="8"]) {
+  --night: #1d140e; --sheet: #302117; --raised: #463226; --edge-color: #614532;
+  --glow: #ffd081; --shade: #33251d; --horizon: 63%; --line-light: #ffe2ae;
+}
+:is([data-scene="9"], [data-chapter="9"]) {
+  --night: #05191f; --sheet: #0c2a33; --raised: #1d404a; --edge-color: #33535b;
+  --glow: #a5e5e6; --shade: #0b272d; --horizon: 56%; --line-light: #a5e5e6;
+}
+:is([data-scene="10"], [data-chapter="10"]) {
+  --night: #1a0d13; --sheet: #311a23; --raised: #492634; --edge-color: #603844;
+  --glow: #ffb071; --shade: #2b1d30; --horizon: 51%; --line-light: #ffbdac;
+}
+:is([data-scene="11"], [data-chapter="11"]) {
+  --night: #050f23; --sheet: #101e38; --raised: #1d3250; --edge-color: #2c4864;
+  --glow: #94f5df; --shade: #091c3a; --horizon: 12%; --line-light: #c3beff;
+}
+:is([data-scene="12"], [data-chapter="12"]) {
+  --night: #151328; --sheet: #24213b; --raised: #383151; --edge-color: #4b4860;
+  --glow: #ffda84; --shade: #261d36; --horizon: 20%; --line-light: #ffd6c4;
+}
+body[data-scene] {
+  --bg: var(--night); --surface: var(--sheet); --surface-2: var(--raised);
+  --line: var(--edge-color); --accent: var(--glow); --gold: var(--glow);
+  --accent-soft: var(--raised); --muted: #bec9d1;
+}
+[data-scene] .brand svg { color: var(--glow); }
+[data-scene] .trail-stop[aria-pressed=true] .stamp-wrap {
+  box-shadow: 0 0 0 2px var(--glow), 0 0 22px -6px var(--glow), 0 0 0 9px var(--bg);
+}
+.first-stamp { background: #051119 url(../art/chapters/1.webp) 83% center/cover no-repeat; }
+.chapter-tile { background: var(--sheet); }
+.chapter-tile .chapter-count, .chapter-tile .tile-cover > span:last-child .trail-icon { color: var(--glow); }
+.chapter-count .emblem svg { width: 23px; height: 23px; stroke-width: 1.55; }
+.chapter-tile .emblem svg { width: 19px; height: 19px; }
+.chapter-count { text-shadow: 0 1px 5px #000b; letter-spacing: .13em; }
+.chapter-poster h2, .hero-copy h2 { text-shadow: 0 2px 18px #0006; }
+.chapter-poster, .trail-hero { position: relative; }
+.chapter-poster .sky { display: flex; align-items: center; gap: 12px; }
+.sky .sky-track { width: min(40%, 125px); }
+.sky .sky-label { margin: 0; font-weight: 650; color: white; text-shadow: 0 1px 4px #000; }
+.sky-track i { color: #b9d1e37a; }
+.sky-track i:not(:last-child)::after { opacity: .8; }
+.sky .sky-track svg { width: 14px; height: 14px; }
+.chapter-poster .guide-open {
+  display: inline-flex; gap: 8px; align-items: center; align-self: flex-start;
+  font: inherit; font-size: .88rem; font-weight: 750; padding: 0 15px; min-height: 44px;
+  margin-top: 16px; border-radius: 30px; border: 1px solid #ffffff3b;
+  background: #080f1c99; color: white; backdrop-filter: blur(7px);
+}
+.guide-open svg { width: 17px; height: 17px; color: var(--glow); }
+.guide-open:hover { border-color: var(--glow); }
+.choosing .ink-tag { display: flex; align-items: center; gap: 10px; }
+.choosing .emblem svg { width: 28px; height: 28px; }
+.guide-options { display: grid; gap: 10px; margin: 24px 0 16px; }
+.paper button.guide-choice {
+  padding: 16px; gap: 14px; text-align: left; min-height: 62px; font-size: 1rem;
+  justify-content: space-between; background: var(--surface-2); border: 1px solid var(--line);
+  color: var(--text); border-radius: 15px;
+}
+.paper button.guide-choice:hover { border-color: var(--glow); }
+.guide-choice .trail-icon { color: var(--glow); }
+.entry-hint { color: var(--line-light); font-size: .93rem; padding-left: 14px; border-left: 2px solid; margin-bottom: 14px; }
+.chapter-frame .ink-tag { color: var(--line-light); }
+.paper .writing-pad textarea::placeholder { color: #9daebd; }
+.chapter-frame .writing-pad:focus-within { border-color: var(--line-light); }
+.question-jumps { position: relative; isolation: isolate; }
+.paper .question-jump.answered::after {
+  position: absolute; bottom: 4px; background: var(--glow); width: 5px; height: 5px;
+  box-shadow: 0 0 7px var(--glow);
+}
+.paper .question-jump[aria-current] { color: var(--glow); border-color: var(--glow); }
+.paper .question-jump[aria-current] { box-shadow: inset 0 0 14px #ffffff0f; }
+.paper .question-jump:hover { border-color: var(--line-light); }
+.chapter-frame .paper .question-jump { font-variant-numeric: tabular-nums; }
+.chapter-frame .ink-next, .hero-links .write-go { box-shadow: 0 4px 22px #0002; }
+[data-chapter] .story-meter .reached::before { background: var(--glow); }
+
+/* У каждой главы свой рисунок на полях и своё расположение номеров вопросов. */
+[data-chapter="1"] :is(.hero-copy h2, .chapter-poster h2, .tile-cover strong) {
+  font: 700 clamp(2.6rem, 5.3vw, 4.65rem)/1.06 "Cormorant SC", Georgia, serif;
+  letter-spacing: .005em; text-transform: uppercase;
+}
+[data-chapter="1"] .chapter-poster h2 { font-size: clamp(2rem, 3.14vw, 2.85rem); }
+[data-chapter="1"] .tile-cover strong { font-size: 1.8rem; }
+[data-chapter="1"] .landscape { object-position: 76% var(--horizon); }
+[data-chapter="1"] .chapter-poster, [data-chapter="1"] .paper { border-radius: 18px; }
+[data-chapter="1"] .paper {
+  background: radial-gradient(ellipse at 10% 0%, #142735, transparent 56%), linear-gradient(#0b151d, #0b1117);
+}
+[data-chapter="1"] .ink-next, [data-chapter="1"] .write-go {
+  background: linear-gradient(110deg, #ffdb9a, #ffb361); box-shadow: 0 4px 24px #ff9a3521;
+}
+[data-chapter="1"] .writing-pad { border-color: #324451; background: #050b10; border-radius: 12px; }
+.has-words[data-chapter="1"] .writing-pad:focus-within { border-color: var(--glow); }
+[data-chapter="1"] .entry-room img { filter: saturate(.62) brightness(.77); }
+:is([data-chapter="1"], [data-chapter="2"], [data-chapter="11"]) .question-jumps::before {
+  content: ''; position: absolute; z-index: -1; height: 1px; background: var(--edge-color); left: 7%; right: 7%; top: 50%;
+}
+:is([data-chapter="1"], [data-chapter="2"], [data-chapter="11"]) .question-jumps { justify-content: space-around; }
+:is([data-chapter="1"], [data-chapter="2"], [data-chapter="11"]) .paper .question-jump {
+  flex: 0 0 44px; border-radius: 50%; border-color: var(--line); background: var(--night);
+}
+[data-chapter="1"] .paper .question-jump[aria-current] { outline: 1px solid #ffbc6744; outline-offset: 3px; }
+[data-chapter="1"] .paper .question-jump.answered { box-shadow: inset 0 0 21px #ffac4d38; }
+[data-chapter="2"] .chapter-poster { border-radius: 96px 96px 22px 22px; }
+[data-chapter="2"] .paper { background: radial-gradient(ellipse at 50% 0, #3a2f51, transparent 46%), var(--sheet); }
+[data-chapter="2"] .paper .question-jump { border-radius: 50% 50% 12px 12px; }
+[data-chapter="2"] .paper .question-jump[aria-current] { box-shadow: 0 0 18px #ffb44c4d, inset 0 0 18px #faac5c40; }
+:is([data-chapter="2"], [data-chapter="5"], [data-chapter="8"]) :is(.chapter-poster h2, .hero-copy h2, .tile-cover strong) {
+  font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; line-height: 1; letter-spacing: -.025em;
+}
+[data-chapter="3"] .paper .question-jump { border-radius: 4px 16px; border-bottom: 3px solid var(--edge-color); }
+[data-chapter="3"] .paper .question-jump[aria-current] { border-bottom-color: var(--glow); }
+[data-chapter="3"] .paper { border-radius: 6px 38px; }
+[data-chapter="3"] .writing-pad { border-radius: 6px 24px; }
+[data-chapter="3"] .chapter-poster { border-radius: 35px 8px; }
+[data-chapter="4"] :is(.chapter-poster, .paper, .writing-pad, .mode-tabs, .mode-tabs a, .question-jump, .starter) { border-radius: 6px; }
+[data-chapter="4"] :is(.hero-copy h2, .chapter-poster h2) { text-transform: uppercase; letter-spacing: -.045em; }
+[data-chapter="4"] .question-jumps { padding: 7px 0; border-block: 3px dashed var(--line); }
+[data-chapter="4"] .paper .question-jump[aria-current] { background: var(--glow); color: var(--shade); }
+[data-chapter="4"] .question-jump[aria-current].answered::after { background: var(--night); }
+[data-chapter="4"] .writing-pad {
+  background-image: linear-gradient(90deg, #91dfff0c 1px, transparent 1px),linear-gradient(#91dfff0c 1px,transparent 1px);
+  background-size: 16px 16px;
+}
+[data-chapter="5"] .paper .question-jump { border-radius: 22px 22px 22px 3px; }
+[data-chapter="5"] .paper .question-jump:nth-child(even) { border-radius: 22px 22px 3px; }
+[data-chapter="5"] .paper .writing-pad { border-radius: 26px 26px 26px 3px; }
+[data-chapter="5"] .paper button.starter { border-radius: 18px 4px 18px 18px; }
+[data-chapter="6"] :is(.chapter-poster, .paper) { border-radius: 44px 10px 44px 10px; }
+[data-chapter="6"] .paper .question-jump { border-radius: 36px 4px; }
+[data-chapter="6"] .paper .question-jump.answered { background: linear-gradient(145deg, #42653c, #183d2d); }
+[data-chapter="6"] .writing-pad { border-radius: 24px 6px 24px 6px; }
+[data-chapter="7"] .question-jumps { padding: 7px 4px; border-block: 2px solid #ad8d65; gap: 5px; }
+[data-chapter="7"] .paper .question-jump { background: linear-gradient(90deg, #46382c,#574335); border-radius: 5px; color: #ffe5c7; }
+[data-chapter="7"] .paper .question-jump:nth-child(even) { transform: rotate(2deg); }
+[data-chapter="8"] .paper { border-radius: 4px 24px 24px 4px; box-shadow: -4px 0 #896541; }
+[data-chapter="8"] .question-jumps { gap: 3px; border-bottom: 1px solid #a87e54; }
+[data-chapter="8"] .paper .question-jump { border-radius: 12px 12px 0 0; }
+[data-chapter="8"] .writing-pad {
+  padding-left: 26px; border-radius: 6px;
+  background: linear-gradient(90deg, transparent 14px, #ac625999 14px 15px, transparent 15px), var(--night);
+}
+[data-chapter="8"] .writing-pad textarea { background: repeating-linear-gradient(transparent 0 31px, #ffc18130 31px 32px); }
+[data-chapter="9"] .paper .question-jump { border-radius: 6px 6px 28px 28px; background: linear-gradient(#184657,#113343); }
+[data-chapter="9"] .paper .question-jump[aria-current] { background: linear-gradient(#194853,#226573); }
+[data-chapter="9"] .paper { background: linear-gradient(165deg, #173943, var(--sheet) 39%); }
+[data-chapter="10"] .paper .question-jump { border-radius: 36px 36px 3px 3px; }
+[data-chapter="10"] .question-jumps { border-bottom: 1px solid #c4774a; }
+[data-chapter="10"] .paper .question-jump[aria-current] { background: linear-gradient(#583348, #9b4431); color: white; }
+[data-chapter="10"] .paper { background: radial-gradient(ellipse at bottom, #502328, transparent 60%), var(--sheet); }
+[data-chapter="11"] :is(.hero-copy h2, .chapter-poster h2) { letter-spacing: .14em; text-transform: uppercase; font-weight: 500; }
+[data-chapter="11"] .paper { background: radial-gradient(ellipse at right top, #184049, transparent 55%), var(--sheet); }
+[data-chapter="11"] .paper .question-jump:nth-child(2) { border: 1px solid #8596c2; }
+[data-chapter="11"] .paper .question-jump:last-child { background: radial-gradient(circle at 29% 42%, var(--night) 58%, #b4e4ee88 61%); }
+[data-chapter="12"] .paper .question-jump { border-radius: 20px 20px 8px 8px; border-top: 3px solid #746585; }
+[data-chapter="12"] .paper .question-jump:nth-child(2), [data-chapter="12"] .paper .question-jump:nth-child(3) { margin-top: -6px; margin-bottom: 6px; }
+[data-chapter="12"] .paper .question-jump[aria-current] { border-top-color: var(--glow); }
+[data-chapter="12"] .paper { background: linear-gradient(#37304a, var(--sheet) 40%); }
+.chapter-frame .paper .question-jump[aria-current] { border-color: var(--glow); }
+
+/* Дождь постепенно стихает после первого ответа. */
+@keyframes rainfall {
+  from { opacity: 0; transform: translate(20px,-74px) rotate(15deg); }
+  20%, 62% { opacity: .44; }
+  to { opacity: 0; transform: translate(-29px,110px) rotate(15deg); }
+}
+@keyframes drift {
+  from { opacity: 0; transform: translate(-12px,-34px) rotate(0deg); }
+  45% { opacity: .68; }
+  to { opacity: 0; transform: translate(49px,102px) rotate(235deg); }
+}
+@keyframes breeze {
+  0%, 100% { opacity: 0; transform: translateX(-8%); }
+  50% { opacity: .72; transform: translateX(6%); }
+}
+@keyframes radiance {
+  from { opacity: .12; transform: scale(.96); }
+  to { opacity: .57; transform: scale(1.05); }
+}
+.scenery.rain .glints i {
+  background: linear-gradient(transparent, #c0e8ff); width: 1px; height: 23px;
+  opacity: 0; border-radius: 0; box-shadow: none;
+}
+.scenery.rain .glints i:nth-child(3n) { height: 11px; }
+.has-words .rain .glints { opacity: .33; }
+.scenery.rain::before {
+  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(0deg, #ed8b2a25, transparent 48%); opacity: 0;
+}
+.has-words .scenery.rain::before { opacity: 1; }
+.scenery.snow .glints i { background: white; }
+.scenery.leaves .glints i, .scenery.autumn .glints i { width: 6px; height: 10px; border-radius: 9px 0; box-shadow: none; }
+.scenery.autumn .glints i { background: #ffa247; }
+.scenery.pollen .glints i { background: #f7ffae; }
+.scenery.embers .glints i, .scenery.sparks .glints i { height: 5px; background: #ff923e; }
+.scenery.sparks .glints { top: 24%; }
+.scenery.mist .glints, .scenery.tide .glints { top: 22%; }
+.scenery.mist .glints i, .scenery.tide .glints i { height: 1px; width: 15%; box-shadow: none; background: linear-gradient(90deg, transparent,#dbffff,transparent); }
+.scenery.mist .glints i { width: 80%; height: 12%; filter: blur(20px); opacity: .1; }
+.scenery.aurora .glints::before, .scenery.sunrise .glints::before {
+  content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 42% 10%, #19ffbc6e, transparent 56%);
+}
+.scenery.sunrise .glints::before { background: radial-gradient(ellipse at 39% 20%, #ffcd7b9c, transparent 45%); }
+@media (prefers-reduced-motion: no-preference) {
+  .scenery .glints i { animation-duration: var(--cycle); }
+  .scenery.rain .glints i { animation-name: rainfall; animation-duration: calc(var(--cycle) * .13); animation-timing-function: linear; }
+  :is(.snow,.autumn,.leaves,.pollen) .glints i { animation-name: drift; }
+  :is(.mist,.tide) .glints i { animation-name: breeze; }
+  :is(.sunrise,.aurora) .glints::before { animation: radiance 6s ease-in-out infinite alternate; }
+  .guide-choice, .entry-hint { animation: trail-arrive .28s ease; }
+  .paper .question-jump, .writing-pad { transition: border-color .3s ease, box-shadow .3s ease; }
+  .scenery .landscape { animation: trail-arrive .45s ease-out; }
+  .scenery.rain .glints, .scenery.rain::before { transition: opacity 1.8s ease; }
+}
+
+@media (min-width: 841px) {
+  .journey .trail-hero { min-height: clamp(405px, 42vw, 535px); }
+  .trail-hero[data-chapter="1"] .landscape { width: 100%; mask-image: none; }
+  .trail-hero[data-chapter="1"] .scenery::after { background: linear-gradient(90deg, #03090ec7, #03090e47 45%, transparent 62%); }
+  .chapter-poster { padding: clamp(22px, 2.45vw, 36px); }
+  .chapter-poster h2 { font-size: clamp(2rem, 3.36vw, 3.12rem); }
+  .chapter-poster .scenery::after { background: linear-gradient(0deg,#050912ee, #050b16ab 34%, transparent 74%); }
+  .chapter-poster .rain .landscape { height: 70%; }
+  .chapter-poster .rain::after { background: linear-gradient(0deg, #03080ce6, #03080c9e 38%, transparent 61%); }
+  [data-chapter="4"] .chapter-poster h2 { font-size: clamp(1.6rem, 2.8vw, 2.6rem); }
+  .chapter-poster .sky { margin-top: 16px; }
+  .chapter-poster .sky-label { font-size: .79rem; }
+}
+@media (max-width: 840px) {
+  .chapter-poster { min-height: 194px; padding: 18px; }
+  .chapter-poster .scenery::after { background: linear-gradient(85deg, #030810eb, #030c189e 39%, transparent 80%),linear-gradient(transparent 62%, #040c168c); }
+  .chapter-poster .guide-open { margin-top: 8px; margin-bottom: -4px; padding-inline: 9px; font-size: .79rem; gap: 5px; }
+  .chapter-poster .sky { gap: 8px; margin-top: 8px; }
+  .chapter-poster .sky-track { width: min(32%, 102px); }
+  .sky-track i:not(:last-child)::after { margin: 0 1px; }
+  .chapter-poster .sky-track svg { width: 12px; height: 12px; }
+  .chapter-poster .sky-label { font-size: .71rem; }
+  .chapter-poster .chapter-count { font-size: .68rem; }
+  .chapter-poster .emblem svg { width: 20px; height: 20px; }
+  [data-chapter="2"] .chapter-poster { border-radius: 20px 70px 20px 20px; }
+  [data-chapter="4"] .chapter-poster h2 { font-size: 1.5rem; }
+  [data-chapter="6"] .chapter-poster { border-radius: 28px 8px; }
+  .chapter-poster .rain .landscape { object-position: 68% 50%; }
+  .mode-trail .chapter-poster, .mode-step .chapter-poster { min-height: 146px; }
+}
+@media (max-width: 640px) {
+  .chapter-poster { min-height: clamp(154px, 19.5vh, 192px); padding: 12px 16px; }
+  .first-words { flex-wrap: nowrap; }
+  .paper button.starter { min-width: 0; line-height: 1.28; padding: 6px 9px; }
+  .paper .writing-pad textarea { height: clamp(96px, 12vh, 128px); }
+  .chapter-frame .write-actions { margin-top: 10px; }
+  .chapter-frame .paper:not(.collected) { padding-block: 14px; }
+  [data-chapter="1"] .chapter-poster h2 { font-size: clamp(1.5rem, 7.5vw, 2rem); }
+  .chapter-poster h2 { font-size: 1.7rem; }
+  .chapter-poster .chapter-count { gap: 6px; }
+  .chapter-poster .sky { margin-top: 7px; }
+  .chapter-poster .guide-open { margin-top: 6px; }
+  .chapter-side { margin-bottom: 10px; }
+  .journey .trail-hero { min-height: 450px; padding: 18px; }
+  .journey .trail-hero[data-chapter="1"] { min-height: 475px; }
+  .trail-hero[data-chapter="1"] .landscape { height: 72%; object-position: 68% 43%; mask-image: linear-gradient(black 66%, transparent); }
+  .trail-hero[data-chapter="1"] .scenery::after { background: linear-gradient(0deg, #03090e 0%, #0510188f 45%, transparent 61%); }
+  .trail-hero[data-chapter="1"] .hero-copy h2 { font-size: clamp(1.85rem, 9.4vw, 3.2rem); }
+  .trail-hero[data-chapter="4"] .hero-copy h2 { font-size: clamp(1.8rem, 8.5vw, 3rem); }
+  .hero-links { flex-wrap: wrap; }
+  .guide-options { margin-block: 16px 10px; }
+  .paper button.guide-choice { min-height: 54px; padding: 12px; font-size: .91rem; }
+  .choosing .ink-tag { font-size: .73rem; }
+  .chapter-frame .paper h3 { margin: 11px 0; }
+}
+@media (max-width: 375px) {
+  .chapter-poster { padding: 12px; }
+  .chapter-poster .sky-track { width: 30%; }
+  .chapter-poster .sky-track svg { width: 11px; height: 11px; }
+  .chapter-poster .sky-label { font-size: .68rem; }
+  .chapter-frame .paper h3 { font-size: 1.09rem; }
+  .chapter-frame .question-jumps { gap: 4px; }
+  .chapter-poster .guide-open { margin-bottom: -5px; }
+  [data-chapter="4"] .chapter-poster h2 { font-size: 1.29rem; }
+}
