@@ -80,3 +80,6 @@ body:has(textarea:focus) #world canvas{display:none}
 .photos button{background:#e8d9ba;color:#282018;max-width:15rem;padding:.5rem;box-shadow:0 8px 18px #0006;border:none}.photos img{width:100%;display:block;margin-bottom:.3rem}
 button.g-find{text-align:left;transition:transform .35s}.photos button:hover,button.g-find:hover{transform:translateY(-3px);box-shadow:0 0 1.2rem #e2b47440}
 .object{text-align:center}.object .g-find-icon{width:10rem;height:10rem;margin:1rem auto;filter:drop-shadow(0 10px 12px #0008)}
+body[data-theme=Архив] .g-log{background:#261c18e8}body[data-theme=Окна] .g-character{border-inline-start:3px solid #ffc379}
+body[data-theme=Ветер] #world>div{filter:brightness(1.3) saturate(.72)}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

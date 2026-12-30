@@ -1,5 +1,5 @@
 import {paint,moving,impact,mapCamera} from "./world.js";
-import {desktop, settings} from "./platform.js";
+import {desktop, settings,prefs} from "./platform.js";
 import {
   wordsOf, requestDraft, changeRequest, canLeaveRequest, leaveRequest, requestText,
   advance, answerLater, choose, deleteEntry, fill, freshGame, GAME_KEY, depthOf, isLocked, itemsOf, leaveJournal, linesOf, loadGame, markDone, picked, scaledSkills,
@@ -800,7 +800,7 @@ const actions = {
   path:()=>root.querySelector('#journey').scrollIntoView(),
   world:()=> (root.querySelector('.g-section-map')||root.querySelector('.g-section:nth-of-type(4)')||root.querySelector('#journey')).scrollIntoView(),
   gallery:()=>go({name:'gallery'}),
-  settings: () => settings(game,next=>{game=next}),
+  settings: () => settings(game,next=>{game=next},sound),
   exit: () => {if(desktop)window.close()},
   'map-view': id => {
     if (id !== 'map' && id !== 'tiles') return;
@@ -956,7 +956,7 @@ async function boot() {
       json('./data/sounds.json').catch(() => ({})),
       json('./data/yard.json').catch(() => null)
     ]);
-    sound.configure(soundMap);
+    sound.configure({...soundMap,...prefs});
     const problems = validateVocab(vocab);
     for (const step of index.steps || []) if (step.layout === 'conversation') problems.push(...validateConversation(step, index));
     for (const step of index.steps || []) if (step.layout === 'loops') problems.push(...validateLoops(step, index));
@@ -998,3 +998,23 @@ async function boot() {
   }
 }
 boot();
+
+window.addEventListener('keydown',event=>{
+  if(event.defaultPrevented||event.isComposing||event.repeat||event.ctrlKey||event.metaKey||event.altKey||document.querySelector('dialog[open]'))return;
+  if(event.target.closest('textarea,input,select,[contenteditable]'))return;
+  const key=event.code;
+  if(key==='Escape'&&view.name!=='menu'){
+    if(view.name==='fight'&&battle&&!battle.over){
+      const pause=document.createElement('dialog');pause.className='yard-panel';
+      pause.innerHTML='<form method="dialog"><h2>Пауза</h2><button class="g-btn g-primary">Продолжить</button></form>';
+      pause.onclose=()=>pause.remove();document.body.append(pause);pause.showModal();return;
+    }
+    actions.menu();return;
+  }
+  if(view.name==='menu'&&['KeyJ','KeyI','KeyM'].includes(key)){
+    event.preventDefault();actions[{KeyJ:'diary',KeyI:'bag',KeyM:'world'}[key]]();return;
+  }
+  if(view.name==='play'&&['Space','Enter'].includes(key)&&!event.target.closest('button,a,summary')){
+    const next=root.querySelector('button.g-next');if(next){event.preventDefault();next.click()}
+  }
+});

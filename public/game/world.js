@@ -1,3 +1,4 @@
+import {themes} from "./themes.js";
 import {prefs,desktop} from './platform.js';
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const wide=matchMedia('(min-width: 960px) and (hover:hover)');
@@ -28,7 +29,7 @@ function draw(t){
 }
 function refresh(){
   cancelAnimationFrame(raf);
-  const hd=(wide.matches||desktop)&&!['low','medium'].includes(prefs.quality);
+  const hd=(desktop||wide.matches&&navigator.onLine)&&!['low','medium'].includes(prefs.quality);
   scene.style.setProperty('--wide',hd?`url('../hd/${mode==='yard'?'yard':'room'}.webp')`:'none');
   canvas.width=Math.min(innerWidth,1600);canvas.height=Math.min(innerHeight,1000);
   const active=!document.activeElement?.matches("textarea")&&!document.hidden&&moving()&&!document.querySelector('dialog[open]');
@@ -36,7 +37,10 @@ function refresh(){
   if(active&&ctx)raf=requestAnimationFrame(draw);
 }
 export function paint(view,step,supports){
-  mode=view.name==='fight'?'battle':view.name==='diary'||step===1||view.id==='step02-night'?'room':'yard';
+  const theme=themes[step];
+  for(const [key,val] of [["--sage",theme?.[1]],["--panel",theme?.[2]]])document.body.style.setProperty(key,val||"");
+  document.body.dataset.theme=theme?.[0]||"";
+  mode=view.name==="fight"?"battle":view.name==="diary"||view.id==="step02-night"?"room":theme?.[3]||"yard";
   light=supports;
   scene.dataset.mode=mode;scene.style.setProperty('--light',String(supports/5));
   document.body.dataset.chapter=view.id||view.name;
