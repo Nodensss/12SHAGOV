@@ -29,9 +29,13 @@ function draw(t){
 }
 function refresh(){
   cancelAnimationFrame(raf);
-  const hd=(desktop||wide.matches&&navigator.onLine)&&!['low','medium'].includes(prefs.quality);
+  const hd=(desktop||wide.matches&&navigator.onLine&&!navigator.connection?.saveData)&&!['low','medium'].includes(prefs.quality);
   scene.style.setProperty('--wide',hd?`url('../hd/${mode==='yard'?'yard':'room'}.webp')`:'none');
-  canvas.width=Math.min(innerWidth,1600);canvas.height=Math.min(innerHeight,1000);
+  const auto=prefs.quality==='auto'||prefs.quality==='medium';
+  const ratio=Math.min(1,(auto?960:1600)/innerWidth,(auto?600:1000)/innerHeight);
+  const width=Math.round(innerWidth*ratio),height=Math.round(innerHeight*ratio);
+  if(canvas.width!==width)canvas.width=width;if(canvas.height!==height)canvas.height=height;
+  ctx?.clearRect(0,0,width,height);
   const active=!document.activeElement?.matches("textarea")&&!document.hidden&&moving()&&!document.querySelector('dialog[open]');
   document.body.classList.toggle('still',!active);
   if(active&&ctx)raf=requestAnimationFrame(draw);

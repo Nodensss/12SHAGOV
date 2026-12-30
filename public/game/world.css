@@ -8,20 +8,20 @@
 body{background:transparent;--bg:#101a23;--panel:#1b2a34;--panel-2:#253745;--line:#45535b;--sage:#e3c18a;--sage-ink:#191711;--muted:#c0c6c6}
 .game {background:#0d1922ed;box-shadow:0 0 7rem #04091288}
 @media(min-width:960px){.game:not([data-view=variant],[data-view=fight]){max-width:48rem}.game[data-view=menu]{max-width:none;background:transparent}.g-menu{padding:0}.g-menu>:not(.title-screen){width:min(46rem,95vw);margin-inline:auto;background:#101b25f7;padding:1.6rem;margin-block:0}.game[data-view=menu]>.g-top{background:#0b152063;border:0;position:relative}}
-.still *, .still *:before,.still *:after {animation-play-state:paused!important}
+.still #world *,.still #world *:after,.still #game * {animation-play-state:paused!important}
 html[data-motion=off] *,html[data-quality=low] *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 .title-screen{min-height:calc(100svh - 3.25rem);padding:6vh 8vw;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;background:linear-gradient(90deg,#08111cbf,transparent 70%)}
 .title-screen h1{font-size:clamp(2.7rem,5.6vw,6.6rem);line-height:1.02;color:#fff4db;text-shadow:0 3px 22px #080f18;margin:1.2rem 0 2rem;animation:arrive 1s ease-out}
 .title-screen nav{display:grid;justify-items:start;gap:.12rem}
-.title-screen button{font:500 1.12rem Georgia,serif;background:none;border:none;padding:.48rem 0;min-height:42px;text-shadow:0 2px 6px black;text-align:left;transition:transform .3s,color .3s}
+.title-screen button{font:500 1.12rem Georgia,serif;background:none;border:none;padding:.48rem 0;min-height:44px;text-shadow:0 2px 6px black;text-align:left;transition:transform .3s,color .3s}
 .title-screen button:first-child{color:#ffda92;font-size:1.4rem}
 .title-screen button:hover,.title-screen button:focus-visible{color:#ffda92;transform:translateX(.55rem)}
 @keyframes arrive{from{opacity:0;transform:translateY(.6rem)}}
 @media(max-width:959px){.game[data-view=menu]{background:transparent}.g-menu{padding:0}.title-screen{padding:1.5rem;background:linear-gradient(90deg,#060e19cf,transparent)}.g-menu>:not(.title-screen){margin:0;padding:1rem;background:#101b25f7}}
 .intro{margin:0;max-width:none;max-height:none;width:100%;height:100%;border:0;background:#03070a url('./art/wide-yard.webp') 66% center/cover;animation:opening 5.8s both}
 .intro div{width:min(90%,31rem);margin:30vh auto;padding:2rem;color:#36291c;background:linear-gradient(90deg,#efdcb9,#dbc59e 49%,#b5a080 50%,#efdcb9 53%);font:1.4rem Georgia,serif;animation:pages 5s both}
-.intro button{position:absolute;bottom:2rem;right:2rem}
-@keyframes opening{0%{background-color:black;background-blend-mode:multiply}50%{background-size:auto 115%}100%{background-image:url('./art/wide-room.webp')}}
+.intro button{width:auto;position:absolute;bottom:2rem;right:2rem}
+@keyframes opening{0%{background-color:black;background-blend-mode:multiply}15%{background-blend-mode:normal}50%{background-position:70% 40%}100%{background-image:url('./art/wide-room.webp')}}
 @keyframes pages{0%,55%{opacity:0;transform:perspective(550px) rotateY(86deg)}100%{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.title-screen h1,#world *,#world *:after{animation:none;transition:none}}
 body[data-chapter=step01-only-once]{--tone:#508dbf}
@@ -55,7 +55,7 @@ body[data-chapter=fight04-craving]{--aura:#b578ef}
 .pulse.admit,.pulse.truth{border-radius:0;clip-path:polygon(0 0,40% 42%,55% 0,57% 51%,100% 0,74% 69%,100% 100%,42% 76%,0 100%,33% 60%);background:currentColor}
 body[data-chapter=fight04-craving] .game{background:radial-gradient(ellipse at 50% 30%,#50345e,#110e1c 66%)}
 body[data-chapter=fight04-craving] .g-foe:before{content:'';position:absolute;inset:0;background:#b578ef;clip-path:polygon(0 0,30% 20%,22% 23%,48% 50%,95% 0,79% 28%,89% 31%,48% 51%,100% 100%,69% 65%,63% 70%,48% 51%,12% 100%,36% 58%,20% 22%,27% 20%);animation:appear 2s both}
-.g-battle .is-armored:after{content:'Защита';position:absolute;bottom:0;left:0;padding:0 .4rem;color:#fff;background:#352145;border:1px solid #d5afff;font-size:.75rem}
+.g-battle .is-armored:after{content:'Защита';position:absolute;inset:auto auto 0 0;box-shadow:none;padding:0 .4rem;color:#fff;background:#352145;border:1px solid #d5afff;font-size:.75rem}
 .game.fragile .g-battle{box-shadow:inset 0 0 3rem #8c203a77}
 @media(min-width:1050px) and (min-height:700px){.game[data-view=fight]{max-width:48rem}.g-skills{grid-template-columns:repeat(3,1fr)}.g-fight-intro .g-foe{width:min(38vh,22rem)}}
 .map-layer{position:absolute;inset:0;isolation:isolate;transition:transform .32s ease;cursor:grab}
@@ -83,3 +83,6 @@ button.g-find{text-align:left;transition:transform .35s}.photos button:hover,but
 body[data-theme=Архив] .g-log{background:#261c18e8}body[data-theme=Окна] .g-character{border-inline-start:3px solid #ffc379}
 body[data-theme=Ветер] #world>div{filter:brightness(1.3) saturate(.72)}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.writer button{min-height:44px}.title-screen .g-eyebrow{letter-spacing:.11em}
+@media(max-height:700px){.title-screen{padding-block:1rem}.title-screen h1{margin:.5rem 0 1rem}}
+@media(min-width:1050px){.g-story-art:has(.g-illustration) .g-log{justify-content:safe center}.g-story-art:has(.g-illustration) .g-line{max-width:38rem}}

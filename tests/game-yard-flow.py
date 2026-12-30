@@ -88,6 +88,10 @@ def inspect(page, key, number, reduced):
 
 def run(browser, width, height, places):
     short = len(places) == 3
+    review = os.getenv('YARD_SCREENSHOTS') if width == 390 else None
+    def capture(name):
+        if review:
+            page.screenshot(path=Path(review)/(name+'.png'))
     ctx = browser.new_context(viewport=dict(width=width, height=height), is_mobile=True, has_touch=True,
                               reduced_motion='reduce' if short else 'no-preference')
     page = ctx.new_page()
@@ -131,6 +135,10 @@ def run(browser, width, height, places):
                 }'''), (key, actions)
             if key and key not in seen:
                 print(width, chapter, key, flush=True)
+                if review:
+                    page.locator('.g-illustration img,.g-foe img').first.evaluate('img=>img.decode()')
+                    page.evaluate('document.getAnimations().filter(a=>a.effect.getTiming().iterations === 1).forEach(a=>a.finish())')
+                    capture(key)
                 inspect(page, key, len(seen), short)
                 seen.add(key)
             if 'menu' in actions:
@@ -166,6 +174,17 @@ def run(browser, width, height, places):
     assert door == ('s2-porch.choice.stay' if short else 's2-porch.choice.enter')
     assert not errors, errors
     print(width, 'offline OK', len(seen), 'frames')
+    if review:
+        page.locator('.g-courtyard').evaluate('el=>el.scrollIntoView({block:"center"})')
+        capture('map')
+        page.locator('[data-act=bag]').click()
+        capture('bag')
+        page.locator('[data-act=examine]').first.click()
+        capture('object')
+        page.keyboard.press('Escape')
+        page.locator('[data-act=menu]').first.click()
+        page.locator('[data-act=gallery]').click()
+        capture('gallery')
     ctx.close()
 
 

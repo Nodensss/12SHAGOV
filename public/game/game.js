@@ -289,7 +289,8 @@ function begin(){
   const film=document.createElement('dialog');film.className='intro';
   film.innerHTML='<div><strong>Двенадцать шагов</strong><p>'+Array.from({length:12},(_,i)=>i+1).join(' · ')+'</p></div><button class="g-btn g-secondary">Пропустить</button>';
   document.body.append(film);film.showModal();
-  const timer=setTimeout(()=>film.close(),5800);
+  film.addEventListener('animationend',e=>{if(e.target===film)film.close()});
+  const timer=setTimeout(()=>film.close(),10000);
   film.querySelector('button').onclick=()=>film.close();
   film.onclose=()=>{clearTimeout(timer);film.remove();try{localStorage.setItem('yard-intro','1')}catch{} start()};
 }
