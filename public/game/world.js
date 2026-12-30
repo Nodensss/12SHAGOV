@@ -50,3 +50,25 @@ window.addEventListener('resize',refresh);reduced.addEventListener('change',refr
 document.addEventListener('visibilitychange',refresh);
 new MutationObserver(refresh).observe(document.documentElement,{attributes:true,attributeFilter:['data-quality','data-motion']});
 new MutationObserver(refresh).observe(document.body,{childList:true});
+
+const pulses={
+  will:['#84cbff','scale(.6)','scale(1.3)'],
+  pause:['#96e8cf','scale(.45)','scale(1.15)'],
+  call:['#f5ba66','scale(.01,1) rotate(60deg)','scale(.06,3) rotate(60deg)'],
+  truth:['#fafaff','skewX(25deg)','skewX(-35deg)'],
+  group:['#efca87','scale(.5)','scale(.9)'],
+  admit:['#c9adff','rotate(0) scale(.8)','rotate(45deg) scale(1.6)']
+};
+export function impact(id,before,after){
+  const foe=document.querySelector('.g-foe');
+  if(!foe||!moving())return;
+  const [color,start,end]=pulses[id]||pulses.will;
+  const ring=document.createElement('span');ring.className='pulse '+id;ring.style.color=color;
+  foe.append(ring);
+  const effect=ring.animate([{transform:start,opacity:.8},{transform:end,opacity:0}],{duration:id==='pause'?1100:550,easing:'ease-out'});
+  effect.onfinish=()=>ring.remove();
+  const img=foe.querySelector('img');
+  if(before.foe>after.foe)img.animate([{transform:'scale(.94) translateX(4px)'},{transform:'none'}],{duration:260});
+  if(after.log.some(l=>l.hit==='you')) document.querySelector('.g-bar-you')?.animate([{translate:'-3px'},{translate:'3px'},{translate:'0'}],{delay:200,duration:210});
+  if(!before.open&&after.open)foe.animate([{boxShadow:'0 0 0 3px #d5afff'},{boxShadow:'0 0 40px 18px #9865ce00'}],{duration:800});
+}

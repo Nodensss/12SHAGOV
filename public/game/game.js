@@ -1,4 +1,4 @@
-import {paint,moving} from "./world.js";
+import {paint,moving,impact} from "./world.js";
 import {desktop, settings} from "./platform.js";
 import {
   wordsOf, requestDraft, changeRequest, canLeaveRequest, leaveRequest, requestText,
@@ -632,6 +632,7 @@ function mountIllustration() {
 function render() {
   root.innerHTML = view.name === 'fight' ? fightScreen() : view.name === 'trial' ? trialScreen() : view.name === 'bag' ? bagScreen() : view.name === 'play' ? play() : view.name === 'diary' ? diary() : view.name === 'variant' ? variantScreen() : menu();
   root.dataset.view = view.name;
+  root.classList.toggle("fragile",Boolean(battle&&battle.hp<.3*battle.maxHp));
   paint(view,index.chapters.find(i=>i.id===view.id)?.step,itemsOf(items,game).filter(i=>i.found&&i.kind==="support"&&i.step===2).length);
   for (const img of root.querySelectorAll('.g-map-art')) {
     const fallback = () => { failedMaps.add(Number(img.dataset.step)); render(); };
@@ -771,10 +772,12 @@ const actions = {
   skill: id => {
     const fight = fights.get(view.id), skill = fightSkills().find(s => s.id === id);
     if (!battle || !skill || !canUse(battle, skill)) return;
+    const beforeTurn=battle;
     battle = playTurn(battle, fight, skill);
     if (battle.over) { view.levelUp = battle.over === 'win' && !game.fights[fight.id]?.won; recordFight(game, fight.id, battle.over === 'win'); }
     keepBattle();
     render();
+    impact(id,beforeTurn,battle);
     if (battle.over) window.scrollTo(0, 0);
   },
   diary: () => go({ name: 'diary' }),
