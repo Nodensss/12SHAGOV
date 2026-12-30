@@ -545,6 +545,7 @@ function inspectPicture(config, opener, fallback) {
   panel.innerHTML = '<header><span>Детали кадра</span><button type="button" autofocus>Закрыть <span aria-hidden="true">×</span></button></header>';
   const picture = document.createElement('yard-picture');
   picture.config = config;
+  picture.addEventListener('yard-inspect',()=>sound.play('choice'));
   picture.setAttribute('scene', config.id);
   panel.append(picture);
   const x = window.scrollX, y = window.scrollY, log = root.querySelector('.g-log, .g-battle-log');

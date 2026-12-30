@@ -23,6 +23,7 @@ class YardPicture extends YardFrame {
     this.stage = this.$('.art');
     this.done = new Set();
     this.media = matchMedia('(prefers-reduced-motion: reduce)');
+    if (document.documentElement.dataset.motion === "off" || document.documentElement.dataset.quality === "low") {this.media={matches:true,addEventListener(){},removeEventListener(){}};this.shadowRoot.querySelector("style").textContent+="*{animation:none!important;transition:none!important}.frame.zoomed{transform:none}";}
     this.hide = () => this.effects();
     this.shadowRoot.addEventListener('click', event => {
       event.stopPropagation();
@@ -134,6 +135,8 @@ class YardPicture extends YardFrame {
   inspect(j, origin) {
     this.origin = origin;
     this.pick = j;
+    this.frame.style.transformOrigin = this.current.points[j].slice(0,2).map(n=>n+"%").join(" ");
+    this.frame.classList.add("zoomed");
     const point = this.current.points[j];
     this.$('.labels').hidden = true;
     this.$('.detail').hidden = false;
@@ -163,6 +166,7 @@ class YardPicture extends YardFrame {
   }
 
   resetDetail() {
+    this.frame.classList.remove("zoomed");
     this.pick = -1;
     this.$('.labels').hidden = false;
     this.$('.detail').hidden = true;
