@@ -72,3 +72,28 @@ export function impact(id,before,after){
   if(after.log.some(l=>l.hit==='you')) document.querySelector('.g-bar-you')?.animate([{translate:'-3px'},{translate:'3px'},{translate:'0'}],{delay:200,duration:210});
   if(!before.open&&after.open)foe.animate([{boxShadow:'0 0 0 3px #d5afff'},{boxShadow:'0 0 40px 18px #9865ce00'}],{duration:800});
 }
+
+export function mapCamera(map){
+  if(!map)return;
+  const layer=document.createElement('div');layer.className='map-layer';
+  layer.append(...map.childNodes);map.append(layer);
+  const controls=document.createElement('div');controls.className='camera-tools';
+  controls.innerHTML='<button aria-label="Отдалить">−</button><button aria-label="Вернуть центр">Центр</button><button aria-label="Приблизить">+</button>';
+  map.after(controls);
+  let zoom=1,x=0,y=0,drag=null;
+  const clamp=(v,n)=>Math.max(-n,Math.min(n,v));
+  function update(delta=0){
+    zoom=Math.max(1,Math.min(2,zoom+delta));
+    x=clamp(x,map.clientWidth*(zoom-1)/2);y=clamp(y,map.clientHeight*(zoom-1)/2);
+    layer.style.transform=`translate(${x}px,${y}px) scale(${zoom})`;
+    layer.style.touchAction=zoom>1?'none':'pan-y';
+  }
+  controls.children[0].onclick=()=>update(-.25);controls.children[1].onclick=()=>update(-1);controls.children[2].onclick=()=>update(.25);
+  layer.onwheel=e=>{if(!e.ctrlKey&&!e.metaKey&&document.activeElement?.closest('.g-courtyard')){e.preventDefault();update(-Math.sign(e.deltaY)*.1)}};
+  layer.tabIndex=0;layer.setAttribute('aria-label','Панорама двора. Колесо — масштаб, стрелки — перемещение.');
+  layer.onpointerdown=e=>{if(!e.target.closest('button')&&zoom>1){drag=[e.clientX-x,e.clientY-y];layer.setPointerCapture(e.pointerId)}};
+  layer.onpointermove=e=>{if(drag){x=e.clientX-drag[0];y=e.clientY-drag[1];update()}};
+  layer.onlostpointercapture=()=>{drag=null};
+  layer.onkeydown=e=>{if(!e.key.startsWith('Arrow'))return;e.preventDefault();x+=e.key==='ArrowRight'?-35:e.key==='ArrowLeft'?35:0;y+=e.key==='ArrowDown'?-35:e.key==='ArrowUp'?35:0;update()};
+  layer.onfocusin=e=>{if(e.target.matches('button')&&zoom>1){x=(map.clientWidth/2-e.target.offsetLeft)*zoom;y=(map.clientHeight/2-e.target.offsetTop)*zoom;update()}};
+}

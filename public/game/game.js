@@ -1,4 +1,4 @@
-import {paint,moving,impact} from "./world.js";
+import {paint,moving,impact,mapCamera} from "./world.js";
 import {desktop, settings} from "./platform.js";
 import {
   wordsOf, requestDraft, changeRequest, canLeaveRequest, leaveRequest, requestText,
@@ -647,6 +647,13 @@ function render() {
   // Кнопка звука добавляется в шапку каждого экрана здесь, а не в разметке экранов.
   root.querySelector('.g-top')?.insertAdjacentHTML('beforeend', soundButton());
   mountIllustration();
+  mapCamera(root.querySelector(".g-courtyard"));
+  const stageId=game.chapters[view.id]?.scene;
+  document.body.dataset.scene=stageId||"";
+  if(view.id==="step02-night"&&stageId==="n2"){
+    const found=itemsOf(items,game).filter(i=>i.kind==="support"&&i.step===2&&i.found);
+    root.querySelector(".g-log")?.insertAdjacentHTML("afterbegin",`<div class="keepsakes">${found.map(i=>iconHtml(i,"g-find-icon")).join("")}</div>`);
+  }
   sound.ambience(ambienceFor());
   // Журнал боя прокручивается внутри себя: после хода показываем его конец — ответ тяги.
   const battleLog = root.querySelector('.g-battle-log');

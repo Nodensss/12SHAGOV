@@ -58,3 +58,14 @@ body[data-chapter=fight04-craving] .g-foe:before{content:'';position:absolute;in
 .g-battle .is-armored:after{content:'Защита';position:absolute;bottom:0;left:0;padding:0 .4rem;color:#fff;background:#352145;border:1px solid #d5afff;font-size:.75rem}
 .game.fragile .g-battle{box-shadow:inset 0 0 3rem #8c203a77}
 @media(min-width:1050px) and (min-height:700px){.game[data-view=fight]{max-width:48rem}.g-skills{grid-template-columns:repeat(3,1fr)}.g-fight-intro .g-foe{width:min(38vh,22rem)}}
+.map-layer{position:absolute;inset:0;isolation:isolate;transition:transform .32s ease;cursor:grab}
+.map-layer:before,.map-layer:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,#ffebae45,transparent 60%);animation:breathe 5s infinite alternate}
+.map-layer:after{inset:74% auto auto 15%;width:4px;height:12px;background:#302519;border-radius:60% 60% 0 0;animation:walker 32s linear infinite alternate}
+@keyframes walker{to{left:72%;top:69%}}
+.g-map-node:hover,.g-map-node:focus-visible{box-shadow:0 0 22px #ffc87a;z-index:1}
+.camera-tools{display:flex;justify-content:center;gap:.45rem}.camera-tools button{border:0;min-width:44px;min-height:44px;background:transparent;color:var(--sage)}
+@media(min-width:960px){.g-courtyard{height:28rem}.g-courtyard .g-map-node{width:32%}}
+body[data-chapter=step02-group]{--tone:#e3a745}body[data-chapter=step02-lena]{--tone:#ffd675}body[data-chapter=step02-river]{--tone:#66d5ed}body[data-chapter=step02-bench]{--tone:#9ce6b2}body[data-chapter=step02-morning]{--tone:#ffec96}
+body[data-chapter=step02-night] #world>div{filter:brightness(.42)}
+body[data-chapter=step02-night][data-scene=n3] #world>div{filter:sepia(.52) brightness(1.38);transition-duration:6s}
+.keepsakes{display:flex;justify-content:center;gap:.4rem}
