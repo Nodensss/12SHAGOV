@@ -17,7 +17,7 @@ export function settings(game,replace){
   const panel=document.createElement('dialog');
   panel.className='yard-panel';
   panel.innerHTML=`<form method="dialog"><h2>Настройки</h2>
-  <label>Графика <select name="quality"><option value="auto">Авто</option><option value="low">Экономно</option><option value="high">Высокая</option></select></label>
+  <label>Графика <select name="quality"><option value="auto">Авто</option><option value="low">Низкое</option><option value="medium">Среднее</option><option value="high">Высокое</option><option value="ultra">Ультра</option></select></label>
   <label>Масштаб <input type="range" name="scale" min="85" max="150" step="5"></label>
   <label><input name="motion" type="checkbox"> Движение</label>
   <button type="button" class="g-btn" id="audio"></button>

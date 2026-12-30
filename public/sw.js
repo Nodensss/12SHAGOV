@@ -1,6 +1,7 @@
 const CACHE = '12shagov-shell-v28';
 // Каждый файл на своей строке: так правки разных авторов не сталкиваются при слиянии.
 const ASSETS = [
+  './game/world.js', './game/world.css', './game/art/wide-yard.webp', './game/art/wide-room.webp',
   './game/platform.js',
   './game/data/chapters/step09-plan.json',
   './game/data/chapters/step09-own.json',

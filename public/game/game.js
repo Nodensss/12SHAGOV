@@ -1,3 +1,4 @@
+import {paint,moving} from "./world.js";
 import {desktop, settings} from "./platform.js";
 import {
   wordsOf, requestDraft, changeRequest, canLeaveRequest, leaveRequest, requestText,
@@ -597,6 +598,7 @@ function mountIllustration() {
 function render() {
   root.innerHTML = view.name === 'fight' ? fightScreen() : view.name === 'trial' ? trialScreen() : view.name === 'bag' ? bagScreen() : view.name === 'play' ? play() : view.name === 'diary' ? diary() : view.name === 'variant' ? variantScreen() : menu();
   root.dataset.view = view.name;
+  paint(view,index.chapters.find(i=>i.id===view.id)?.step,itemsOf(items,game).filter(i=>i.found&&i.kind==="support"&&i.step===2).length);
   for (const img of root.querySelectorAll('.g-map-art')) {
     const fallback = () => { failedMaps.add(Number(img.dataset.step)); render(); };
     img.addEventListener('error', fallback, { once: true });

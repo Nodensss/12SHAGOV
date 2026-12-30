@@ -21,3 +21,4 @@ await cp(publicPath, path.join(root, 'dist'), { recursive: true });
 const files = await readdir(path.join(root, 'dist'));
 if (files.includes('docs') || files.includes('outputs')) throw new Error('Исходный архив не должен быть в сборке');
 console.log('Готово: dist/. Исходная библиотека docs/ остаётся за пределами веб-сборки.');
+await cp(path.join(root,'hd'), path.join(root,'dist','hd'), {recursive:true});

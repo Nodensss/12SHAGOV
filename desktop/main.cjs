@@ -12,7 +12,7 @@ app.whenReady().then(async () => {
     const url = new URL(req.url);
     let file = url.pathname.endsWith('/') ? url.pathname+'index.html' : url.pathname;
     if (url.host !== 'local' || req.method !== 'GET' || !/^\/[\w./-]+$/.test(file) || file.includes('..')) return new Response(null,{status:403});
-    const target = file.startsWith('/hd/') ? path.join(__dirname,'..',file) : path.join(root,file);
+    const target = !app.isPackaged && file.startsWith("/hd/") ? path.join(__dirname,"..",file) : path.join(root,file);
     return net.fetch(pathToFileURL(target).href);
   });
   session.defaultSession.setPermissionRequestHandler((_,__,reply)=>reply(false));

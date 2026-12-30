@@ -7,13 +7,14 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../publ
 const args = process.argv.slice(2);
 const portIndex = args.indexOf('--port');
 const port = Number(portIndex >= 0 ? args[portIndex + 1] : process.env.PORT || 4173);
-const types = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.json':'application/json; charset=utf-8', '.webmanifest':'application/manifest+json', '.svg':'image/svg+xml', '.txt':'text/plain; charset=utf-8' };
+const types = { '.webp':'image/webp', '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.json':'application/json; charset=utf-8', '.webmanifest':'application/manifest+json', '.svg':'image/svg+xml', '.txt':'text/plain; charset=utf-8' };
 export const server = http.createServer(async (req, res) => {
   try {
     if (!['GET', 'HEAD'].includes(req.method)) { res.writeHead(405); res.end(); return; }
     const requested = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
-    const filename = path.resolve(root, '.' + requested + (requested.endsWith('/') ? 'index.html' : ''));
-    if (!filename.startsWith(root + path.sep)) throw new Error('invalid path');
+    const base = requested.startsWith('/hd/') ? path.resolve(root,'..') : root;
+    const filename = path.resolve(base, '.' + requested + (requested.endsWith('/') ? 'index.html' : ''));
+    if (!filename.startsWith((base===root?root:path.join(base,'hd')) + path.sep)) throw new Error('invalid path');
     const info = await stat(filename);
     if (!info.isFile()) throw new Error('not a file');
     const bytes = await readFile(filename);
