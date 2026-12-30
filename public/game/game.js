@@ -26,6 +26,8 @@ const MAP_VIEW_KEY = '12shagov-game-map-view';
 let mapView = 'map';
 try { if (localStorage.getItem(MAP_VIEW_KEY) === 'tiles') mapView = 'tiles'; } catch { /* Storage can be unavailable. */ }
 const failedMaps = new Set();
+const failedArt = new Set();
+let yard;
 const sound = createSound();
 let soundMap = {};
 let view = { name: 'menu' }, journalIndex = null, draftTimer, storageOk = true;
@@ -481,6 +483,116 @@ function diary() {
     (items.length || Object.keys(game.chapters).length ? '<button class="g-link g-danger" data-act="wipe">Удалить все записи и прогресс игры</button>' : '') + '</main>';
 }
 
+// Проверяем доступ по уже показанным репликам. Картинка никогда не выбирает ветку.
+function illustration() {
+  const mapping = yard?.bindings?.[view.id];
+  if (!mapping || !window.customElements?.get('yard-picture')) return null;
+  let key = '*', shown = [];
+  if (view.name === 'play') {
+    if (!root.querySelector('.g-log')) return null;
+    const chapter = chapterOf(view.id), progress = game.chapters[view.id];
+    key = progress.scene;
+    shown = linesOf(chapter.scenes[key], game).slice(0, progress.line + 1);
+  } else if (view.name !== 'fight' && view.name !== 'trial') return null;
+  const id = mapping[key], frame = yard.frames?.[id];
+  if (!frame || !/^[a-z0-9-]+$/.test(id) || failedArt.has(id)) return null;
+  const have = picked(game);
+  if (frame.requires?.some(condition => !have.has(condition))) return null;
+  if (frame.fromLine && !shown.some(line => line.id === frame.fromLine)) return null;
+  const memory = have.has(frame.memoryRequires) ? yard.frames[frame.memory] : null;
+  return { id, frame, memory, number: Object.keys(yard.frames).indexOf(id) + 1 };
+}
+
+function inspectPicture(config, opener, fallback) {
+  const panel = document.createElement('dialog');
+  panel.className = 'g-viewer';
+  panel.setAttribute('aria-label', config.frame.title);
+  panel.innerHTML = '<header><span>Детали кадра</span><button type="button" autofocus>Закрыть <span aria-hidden="true">×</span></button></header>';
+  const picture = document.createElement('yard-picture');
+  picture.config = config;
+  picture.setAttribute('scene', config.id);
+  panel.append(picture);
+  const x = window.scrollX, y = window.scrollY, log = root.querySelector('.g-log, .g-battle-log');
+  const logTop = log?.scrollTop;
+  const token = 'yard-' + performance.now();
+  function close(fromBack = false) {
+    if (!panel.isConnected) return;
+    removeEventListener('popstate', back);
+    removeEventListener('pagehide', back);
+    panel.close();
+    panel.remove();
+    if (!fromBack && history.state?.picture === token) history.back();
+    opener.focus({preventScroll:true});
+    window.scrollTo(x, y);
+    if (log) log.scrollTop = logTop;
+  }
+  function back() { close(true); }
+  panel.querySelector('button').onclick = () => close();
+  panel.addEventListener('cancel', event => { event.preventDefault(); close(); });
+  panel.addEventListener('click', event => { if (event.target === panel) close(); });
+  picture.addEventListener('yard-error', () => { close(); fallback(); });
+  document.body.append(panel);
+  panel.showModal();
+  history.pushState({picture:token}, '');
+  addEventListener('popstate', back);
+  addEventListener('pagehide', back);
+}
+
+function mountIllustration() {
+  const config = illustration();
+  if (!config) return;
+  const {id, frame} = config;
+  const opener = document.createElement('button');
+  opener.type = 'button';
+  opener.className = 'g-inspect';
+  opener.dataset.picture = id;
+  opener.setAttribute('aria-haspopup', 'dialog');
+  opener.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M10 7v6M7 10h6"/></svg>Рассмотреть';
+  const image = new Image();
+  image.alt = frame.title;
+  const path = 'art/' + id + '.webp';
+  let restore;
+  if (view.name === 'fight') {
+    const foe = root.querySelector('.g-foe');
+    const previous = foe.querySelector('img');
+    previous.replaceWith(image);
+    root.querySelector('.g-top').insertBefore(opener, root.querySelector('.g-sound'));
+    restore = () => { image.replaceWith(previous); opener.remove(); };
+  } else {
+    const slot = document.createElement('div');
+    slot.className = 'g-illustration';
+    slot.append(image, opener);
+    slot.style.setProperty('--shot', 'url("' + path + '")');
+    const story = root.querySelector('.g-story-art');
+    const trap = root.querySelector('.g-trap');
+    if (story) {
+      const blank = story.querySelector('.g-scene-window');
+      if (blank) blank.replaceWith(slot);
+      else story.prepend(slot);
+      restore = () => blank ? slot.replaceWith(blank) : slot.remove();
+    } else if (view.name === 'play') {
+      // Снимаем обёртку при ошибке, не пересоздавая реплики и кнопки.
+      const wrapper = document.createElement('section');
+      wrapper.className = 'g-story-art';
+      const log = root.querySelector('.g-log'), footer = root.querySelector('.g-foot');
+      log.before(wrapper);
+      wrapper.append(slot, log, footer);
+      restore = () => wrapper.replaceWith(log, footer);
+    } else {
+      if (trap) trap.replaceWith(slot);
+      else root.querySelector('.g-trial').prepend(slot);
+      restore = () => trap ? slot.replaceWith(trap) : slot.remove();
+    }
+  }
+  function fallback() {
+    failedArt.add(id);
+    restore();
+  }
+  image.onerror = fallback;
+  image.src = path;
+  opener.onclick = () => inspectPicture(config, opener, fallback);
+}
+
 function render() {
   root.innerHTML = view.name === 'fight' ? fightScreen() : view.name === 'trial' ? trialScreen() : view.name === 'bag' ? bagScreen() : view.name === 'play' ? play() : view.name === 'diary' ? diary() : view.name === 'variant' ? variantScreen() : menu();
   root.dataset.view = view.name;
@@ -496,6 +608,7 @@ function render() {
   }
   // Кнопка звука добавляется в шапку каждого экрана здесь, а не в разметке экранов.
   root.querySelector('.g-top')?.insertAdjacentHTML('beforeend', soundButton());
+  mountIllustration();
   sound.ambience(ambienceFor());
   // Журнал боя прокручивается внутри себя: после хода показываем его конец — ответ тяги.
   const battleLog = root.querySelector('.g-battle-log');
@@ -504,7 +617,10 @@ function render() {
     battleLog.classList.toggle('is-clipped', battleLog.scrollHeight > battleLog.clientHeight + 1);
   }
   const log = root.querySelector('.g-log');
-  if (log) requestAnimationFrame(() => log.lastElementChild?.scrollIntoView({ block: 'end', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
+  if (log) requestAnimationFrame(() => {
+    if (!log.isConnected || document.querySelector('.g-viewer')) return;
+    log.lastElementChild?.scrollIntoView({ block: 'end', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
 }
 
 /* ---------- Действия ---------- */
@@ -728,7 +844,10 @@ async function boot() {
   try {
     [index, vocab, { skills }, { items }] = await Promise.all([json('./data/episodes.json'), json('./data/vocab.json'), json('./data/skills.json'), json('./data/items.json')]);
     // Без файла настроек звука игра остаётся рабочей: просто без фонов.
-    soundMap = await json('./data/sounds.json').catch(() => ({}));
+    [soundMap, yard] = await Promise.all([
+      json('./data/sounds.json').catch(() => ({})),
+      json('./data/yard.json').catch(() => null)
+    ]);
     sound.configure(soundMap);
     const problems = validateVocab(vocab);
     for (const step of index.steps || []) if (step.layout === 'conversation') problems.push(...validateConversation(step, index));

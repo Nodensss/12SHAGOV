@@ -1,0 +1,34 @@
+:host { display:flex; flex-direction:column; min-height:0; color:#f8f3e7; background:#101713; --gold:#f2cb89; }
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+button { font:inherit; font-size:.86rem; font-weight:600; line-height:1.2; color:inherit; background:#24312a; border:1px solid #49594d; padding:8px 13px; border-radius:24px; cursor:pointer; touch-action:manipulation; min-height:44px; }
+button:focus-visible { outline:3px solid var(--gold); outline-offset:1px; }
+.art { position:relative; flex:1; min-height:0; display:grid; place-items:center; overflow:hidden; background:radial-gradient(ellipse,#344037,#0c100e); }
+.frame { position:absolute; user-select:none; isolation:isolate; }
+.frame>img,canvas,.glow,.spots { position:absolute; inset:0; width:100%; height:100%; }
+.frame>img,canvas,.glow { pointer-events:none; }
+.frame>img { display:block; border-radius:5px; }
+.mark { padding:0; border:none; display:grid; place-items:center; background:none; }
+.mark.done b::after { display:block; content:'✓'; width:auto; height:auto; transform:none; background:none; box-shadow:none; }
+.mark.done b { color:#b9edb7; }
+.frame.still *, .frame.still *::before { animation-play-state:paused; }
+.frame.past .glow { display:none; }
+.panel { padding:6px 16px max(14px,env(safe-area-inset-bottom)); background:#172019; border-top:1px solid #444d3f; }
+.toolbar, .actions, .labels { display:flex; align-items:center; gap:7px; }
+.toolbar { justify-content:space-between; min-height:46px; }
+strong { font:normal 1.28rem/1.16 Georgia,serif; }
+.memory { font-size:.8rem; color:var(--gold); border:0; background:none; padding-inline:4px; white-space:nowrap; }
+.memory::before { content:'↶ '; }
+.labels { flex-wrap:wrap; margin-top:5px; }
+.labels button::before { content:'◆'; margin-right:6px; color:var(--gold); font-size:.7rem; }
+.labels button.done::before { content:'✓'; color:#b9edb7; }
+p { margin:0 0 12px; color:#e4e6dc; font-size:.94rem; line-height:1.43; white-space:pre-line; }
+.act { color:#20190f; background:var(--gold); border:0; flex:1; }
+.actions button { padding:8px 11px; }
+@media(max-height:600px) {
+  .panel { padding:4px 10px max(8px,env(safe-area-inset-bottom)); }
+  strong { font-size:1.13rem; }
+  button { font-size:.79rem; padding:6px 10px; }
+  p { font-size:.87rem; line-height:1.35; }
+}
+@media(prefers-reduced-motion:reduce) { *, *::before { animation:none !important; transition:none !important; } }

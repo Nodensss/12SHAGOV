@@ -45,7 +45,8 @@ test('портреты из данных существуют, укладыва�
   const textures = [...css.matchAll(/url\(['"]?\.\/(art\/[\w.-]+)/g)].map(match => match[1]);
   const backgrounds = chapters.flatMap(chapter => [chapter.background, ...Object.values(chapter.scenes).map(scene => scene.background)]).filter(Boolean);
   const mapArt = (index.steps || []).map(step => step.map?.art).filter(Boolean);
-  const assetPaths = new Set([...vocab.variants, ...fights].map(item => item.art).concat(textures, skills.map(item => item.icon), items.map(item => item.icon), backgrounds, mapArt));
+  const pictures = Object.keys((await load('yard.json')).frames).map(id => 'art/' + id + '.webp');
+  const assetPaths = new Set([...vocab.variants, ...fights].map(item => item.art).concat(textures, skills.map(item => item.icon), items.map(item => item.icon), backgrounds, mapArt, pictures));
   for (const art of assetPaths) {
     assert.match(art, /^art\/(?:icons\/)?[\w-]+\.(svg|webp)$/);
     const info = await stat(new URL('../' + art, data));
@@ -57,11 +58,16 @@ test('портреты из данных существуют, укладыва�
     let bytes = 0;
     for (const entry of await readdir(directory, { withFileTypes: true })) {
       const url = new URL(entry.name + (entry.isDirectory() ? '/' : ''), directory);
-      bytes += entry.isDirectory() ? await directoryBytes(url) : (await stat(url)).size;
+      if (entry.isDirectory()) bytes += await directoryBytes(url);
+      else if (/\.(webp|svg|jpe?g|png|gif|avif)$/i.test(entry.name)) {
+        const { size } = await stat(url);
+        assert.ok(size > 0 && size < 150_000, url.pathname);
+        bytes += size;
+      }
     }
     return bytes;
   }
-  const total = await directoryBytes(new URL('../public/game/art/', import.meta.url));
+  const total = await directoryBytes(new URL('../public/game/', import.meta.url));
   assert.ok(total <= 3_000_000, 'вся графика игры, включая прежние SVG, — до 3 МБ');
 });
 
