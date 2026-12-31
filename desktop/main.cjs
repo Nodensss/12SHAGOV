@@ -28,6 +28,18 @@ app.whenReady().then(async () => {
     try {
       await win.webContents.executeJavaScript(`Promise.race([new Promise(resolve=>{function ready(){if(document.querySelector('.g-menu')) resolve(true);else requestAnimationFrame(ready)} ready()}),new Promise((_,reject)=>setTimeout(()=>reject(Error('boot timeout')),15000))])`);
       await win.webContents.executeJavaScript(`(async()=>{if(window.require || !(await fetch('./data/sounds.json')).ok) throw Error('isolation or data'); const img=new Image();img.src='./art/1-01-only-once.webp';await img.decode();localStorage.setItem('test','1')})()`);
+      await win.webContents.executeJavaScript(`(() => {
+        document.querySelector('[data-act="play"][data-id="step01-only-once"]').click();
+        document.querySelector('#g-pick')?.click();
+        for(let i=0;i<6;i++) document.querySelector('.g-next').click();
+        document.querySelector('[data-id="feed"]').click();
+        if(document.querySelectorAll('.segments i').length!==5) throw Error('missing story frames');
+        const line=document.querySelector('.g-log').innerText;
+        for(const key of ['lock','messages','chat','say1','mirror','clear','exit'])
+          document.querySelector('[data-reel="'+key+'"]').click();
+        if(document.querySelector('dialog[open]') || document.querySelector('.g-log').innerText!==line)
+          throw Error('story return');
+      })()`);
       await win.loadURL(origin+'/game/');
       app.exit(await win.webContents.executeJavaScript(`localStorage.getItem('test')==='1'`)?0:1);
     } catch(e){ console.error(e);app.exit(1) }

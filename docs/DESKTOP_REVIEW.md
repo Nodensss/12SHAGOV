@@ -33,3 +33,16 @@
 | Рюкзак | Осмотр |
 | --- | --- |
 | ![Рюкзак](screens/bag.webp) | ![Предмет](screens/object.webp) |
+
+## По кругу · необязательные истории
+
+Сравнение одной и той же седьмой реплики первой главы в Chromium 390×844. В первом варианте интеграции «Телефон» перекрывал «Рассмотреть». Ширина исправлена, пересечение проверяется автоматически на четырёх размерах. Иллюстрации для сравнения сняты без личных записей.
+
+| До | После |
+| --- | --- |
+| ![Утро до](screens/reels-before.webp) | ![Утро после](screens/reels-after.webp) |
+| ![Лампа](screens/reels-feed.webp) | ![Телефон](screens/reels-phone.webp) |
+| ![Зеркало](screens/reels-mirror.webp) | ![Мой сериал](screens/reels-episode.webp) |
+| ![Группа](screens/reels-group.webp) | ![Скамейка](screens/reels-bench.webp) |
+| ![Карандаши](screens/reels-pencils.webp) | ![Река](screens/reels-river.webp) |
+| ![Утро](screens/reels-morning.webp) | ![Остановка, ПК 1366×768](screens/reels-stop.webp) |

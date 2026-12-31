@@ -11,6 +11,8 @@ import {
 import { canUse, playTurn, restoreBattle, skillsOf, startBattle, validateFight } from './battle.js';
 import { createSound } from './sound.js';
 
+import {openReels} from './reels.js';
+import {morning, replies} from './data/reels.js';
 let details={};
 const root = document.querySelector('#game');
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
@@ -244,7 +246,9 @@ function windowsSection(step, head, fresh) {
 
 function stepSection(step) {
   const list = index.chapters.filter(item => item.step === step.id), done = list.filter(item => picked(game).has(item.id)).length;
-  const head = '<div class="g-section-head"><div><span class="g-step">' + h(step.title) + '</span><h2>' + h(step.name) + '</h2></div><span class="g-count">' + done + ' / ' + list.length + '</span></div>';
+  const movie = (step.id===1 && game.chapters['trial01-trap']?.done || step.id===2 && game.chapters['step02-night']?.done)
+    ? `<button class="g-btn g-secondary" data-act="reels" data-id="movie${step.id}">Мой сериал · ${step.id} серия</button>` : '';
+  const head = movie + '<div class="g-section-head"><div><span class="g-step">' + h(step.title) + '</span><h2>' + h(step.name) + '</h2></div><span class="g-count">' + done + ' / ' + list.length + '</span></div>';
   if (step.after && !picked(game).has(step.after)) {
     return '<section class="g-section is-locked">' + head + '<div class="g-card g-card-off"><strong>Закрыто</strong><small>' + h(step.lockedText || 'Откроется, когда первый шаг будет пройден целиком — вместе с боссом и последним испытанием.') + '</small></div></section>';
   }
@@ -487,7 +491,8 @@ function pickQuestion(chapter, scene) {
   if (journalIndex == null) {
     const selected = scene.questionIds.indexOf(progress.question);
     const withDraft = scene.questionIds.findIndex(id => { const e = game.journal[id]; return e && e.draft && e.draft !== e.text; });
-    journalIndex = selected >= 0 ? selected : Math.max(0, withDraft);
+    const hint = chapter.id==='step01-only-once' ? scene.questionIds.indexOf('q.step01.'+(replies[game.reelReply]?.[2] || 'repeat')) : -1;
+    journalIndex = selected >= 0 ? selected : withDraft >= 0 ? withDraft : Math.max(0,hint);
   }
   const id = scene.questionIds[journalIndex % scene.questionIds.length];
   if (progress.question !== id) { progress.question = id; persist(); }
@@ -703,8 +708,17 @@ function render() {
   root.querySelector('.g-top')?.insertAdjacentHTML('beforeend', soundButton());
   writeTools();
   mountIllustration();
+  root.querySelector('.g-section-map .g-map-switch')?.insertAdjacentHTML('beforeend',
+    '<button class="g-btn g-secondary" data-act="reels" data-id="yard">Истории</button>');
   mapCamera(root.querySelector(".g-courtyard"));
   const stageId=game.chapters[view.id]?.scene;
+  if(view.name==='play' && view.id==='step01-only-once' && stageId==='s1-morning') {
+    const line=game.chapters[view.id].line+1;
+    if(line>=morning[0][4]) root.querySelector('.g-next')?.insertAdjacentHTML('beforebegin',
+      '<button class="g-btn g-secondary" data-act="reels" data-id="feed">Смотреть историю</button>');
+    if(line>=5) root.querySelector('.g-illustration, .g-scene-window')?.insertAdjacentHTML('beforeend',
+      '<button class="g-btn reel-phone" data-act="reels" data-id="lock">Телефон</button>');
+  }
   document.body.dataset.scene=stageId||"";
   if(view.name==='play'&&root.querySelector('.g-log'))detailButton(root.querySelector('.g-top'),details[view.id]?.[stageId],()=>sound.play('choice'));
   if(view.id==="step02-night"&&stageId==="n2"){
@@ -800,6 +814,9 @@ function dropBattle() {
 
 const actions = {
   begin,resume,photo,examine,
+  reels: (mode, opener) => openReels({mode, opener, game, sound, persist, moving, visit(id){
+    root.querySelector(`.g-section-map [data-id="${id}"]`)?.click();
+  }}),
   path:()=>root.querySelector('#journey').scrollIntoView(),
   world:()=> (root.querySelector('.g-section-map')||root.querySelector('.g-section:nth-of-type(4)')||root.querySelector('#journey')).scrollIntoView(),
   gallery:()=>go({name:'gallery'}),

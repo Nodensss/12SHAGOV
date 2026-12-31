@@ -1,0 +1,67 @@
+.g-illustration .reel-phone,.g-scene-window .reel-phone{position:absolute;width:auto;bottom:.6rem;left:.6rem;z-index:2;background:#0a171ded;color:#ffe5ba;border:1px solid #deb879;min-height:44px;padding:.4rem .8rem}
+body:has(.reels[open]){overflow:hidden}
+.reels{--gold:#ffdaa3;position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;border:0;padding:0;margin:0;background:#091018;color:#f8f6ea;overflow:hidden;font:16px/1.4 system-ui,sans-serif}
+.reels[open]{display:grid;place-items:center;isolation:isolate}
+.reels::before{content:'';position:absolute;inset:-4%;background:linear-gradient(90deg,#061321a8,#07101744,#071017cc),var(--side,var(--shot)) center/cover;filter:blur(9px);opacity:.63;z-index:-1}
+.reel-card{width:min(100%,max(400px,58dvh));height:100%;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;position:relative;isolation:isolate;background:#0b141a;box-shadow:0 0 64px #01060bd9}
+.reel-art,.reel-glow,.motes,.drizzle,.silhouette{position:absolute;inset:0;pointer-events:none;z-index:-3}
+.reel-art{background:var(--shot) center 30%/cover;animation:reel-pan 10s ease-out both}
+.reel-glow{background:radial-gradient(ellipse at 32% 26%,#ffda8b29,transparent 54%);animation:reel-light 8s ease-in-out alternate infinite}
+.warm .reel-art{filter:sepia(.46) brightness(1.35)}
+.warm .reel-glow{background:linear-gradient(118deg,transparent 16%,#ffdb8960 35%,transparent 56%)}
+.archive .reel-art{background-size:140% auto;filter:sepia(.6)}
+.motes i,.drizzle i{position:absolute;animation:reel-drift linear infinite;width:3px;height:3px;background:#ffe0a2;border-radius:100%;box-shadow:0 0 6px #ffdb86}
+.drizzle i{width:1px;height:22px;border-radius:0;background:linear-gradient(transparent,#cfebff);animation-name:reel-rain;box-shadow:none}
+.ink{position:absolute;top:39%;left:45%;border-radius:50%;width:5px;height:5px;background:#2a1709;box-shadow:0 0 3px #381306;animation:reel-ink 1.1s both}
+.ink.marked{animation:none;box-shadow:0 0 0 7px #ffcc6d66}
+.reel-card header{padding:max(12px,env(safe-area-inset-top)) 16px 36px;background:linear-gradient(#050c12ee,transparent);z-index:1;pointer-events:none}
+.reel-card header button{pointer-events:auto}
+.segments{display:flex;gap:4px;margin-bottom:8px}.segments i{height:3px;flex:1;background:#ffffff4a;border-radius:8px}.segments .seen{background:var(--gold)}
+.reel-row{display:flex;align-items:center;gap:6px}.reel-row small{flex:1}.reel-row:empty{display:none}
+.reels small{font-size:11px;letter-spacing:.11em;text-transform:uppercase;font-weight:700;color:var(--gold);text-shadow:0 1px 5px #000}
+.reel-copy{display:grid;gap:10px;padding:4.5rem 1.4rem max(1.4rem,env(safe-area-inset-bottom));background:linear-gradient(transparent,#081017df 20%,#081017 97%);overflow:auto;overscroll-behavior:contain;outline:none;animation:reel-in .48s ease-out}
+.reel-copy h2{font:normal clamp(27px,4.7dvh,46px)/1.08 Georgia,serif;margin:0;text-wrap:balance;text-shadow:0 2px 6px #000}
+.reel-copy p{margin:0 0 6px;color:#e3e5e2;font-size:clamp(16px,2.1dvh,20px)}
+.reels button{cursor:pointer;min-height:44px;border-radius:16px;padding:10px;border:1px solid #deeaf43d;color:inherit;background:#15232ddd;font:600 14px/1.2 system-ui;flex:1}
+.reels header button{flex:none;font-size:13px;background:#06121bc9}
+.reels button.accent{background:var(--gold);color:#242013}.reels button:hover{border-color:var(--gold);filter:brightness(1.12)}.reels button:focus-visible{outline:3px solid white;outline-offset:1px}
+.reel-apps{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.reels[data-screen=lock] .reel-art:after{content:'';position:absolute;inset:34% 29% 60% 57%;background:repeating-radial-gradient(ellipse,#fff1 1px,transparent 3px);transform:rotate(48deg) skewX(-15deg);border-radius:50%}
+.reels[data-screen=chat] p,.reels[data-screen=messages] p{padding:10px 14px;border-radius:16px 16px 16px 2px;background:#253846;justify-self:start;margin:0}
+.reels[data-screen=chat] .sent{background:#465440;justify-self:end;border-radius:16px 16px 2px 16px}
+.reflection .reel-art{opacity:.23;filter:blur(6px)}
+.silhouette{background:radial-gradient(ellipse 14% 12% at 50% 30%,#06090e 85%,transparent),radial-gradient(ellipse 40% 42% at 50% 78%,#06090e 84%,transparent),radial-gradient(ellipse at 48% 32%,#8ca1ab,transparent 55%);animation:reel-reflect 1.7s both}
+.reel-card canvas{position:absolute;inset:0;width:100%;height:68%;touch-action:none;cursor:crosshair;z-index:-1}
+.reel-card.sequence:not(.long),.sequence:not(.long) .reel-copy{touch-action:pan-x pinch-zoom}
+.reels:not(.motion) *{animation:none!important}
+.reels.still *{animation-play-state:paused!important}
+@keyframes reel-pan{from{transform:scale(1.01)}to{transform:scale(1.11) translate(1%,1%)}}
+@keyframes reel-light{to{transform:translate(12%,4%);opacity:.38}}
+@keyframes reel-in{from{transform:translateY(12px)}}
+@keyframes reel-reflect{0%,30%{opacity:0}to{opacity:1}}
+@keyframes reel-rain{from{transform:translate(30px,-30px) rotate(6deg)}to{transform:translate(-50px,102dvh) rotate(6deg)}}
+@keyframes reel-drift{from{transform:translate(-10px,100dvh)}to{transform:translate(40px,0)}}
+@keyframes reel-ink{0%,80%{opacity:0}}
+@media(max-height:650px),(max-width:350px){.reel-copy{padding:42px 14px max(12px,env(safe-area-inset-bottom));gap:6px}.reel-card header{padding:8px 10px 12px}.reels header button{padding:6px}.reels small{letter-spacing:.04em}.reels button{font-size:13px}.reel-copy h2{font-size:26px}}
+@media(min-width:950px){.reels:after{content:'ПО КРУГУ  /  ИСТОРИИ ОДНОГО ДВОРА';position:absolute;left:5vw;writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.32em;font-size:12px;color:#ffffffa8}}
+@media(prefers-reduced-motion:reduce){.reels *{animation:none!important}}
+/* Предметы двора — передний план, без дополнительных растров. */
+.prop{position:absolute;top:44%;left:50%;pointer-events:none;z-index:-1}
+.prop-1{top:43%;left:40%;width:44px;height:20px;border-radius:50%;background:radial-gradient(ellipse,#241608 40%,#95836a 50%,#2b2c26 62%);box-shadow:0 6px #181916,0 9px #95785c}
+.prop-1 i{position:absolute;left:8px;bottom:3px;width:13px;height:58px;background:linear-gradient(90deg,transparent,#fff8,transparent);filter:blur(5px);animation:reel-steam 3s ease-out infinite}
+.prop-1 i:nth-child(2){left:16px;animation-delay:-1s}.prop-1 i:last-child{left:22px;animation-delay:-2s}
+.prop-2{left:32%;top:38%}.prop-2 i{position:absolute;width:84px;height:5px;border-radius:1px 5px 5px 1px;background:linear-gradient(90deg,var(--pencil,#902e21) 86%,#d1a069 87% 96%,#24221a 97%);box-shadow:0 2px 3px #0009;transform:rotate(12deg);animation:reel-roll 1.8s ease-out both}
+.prop-2 i:nth-child(2){--pencil:#24485a;transform:translate(5px,12px) rotate(4deg)}.prop-2 i:last-child{--pencil:#c89029;transform:translate(-12px,22px) rotate(-9deg)}
+.prop-3{left:31%;width:55%;height:11%;background:repeating-linear-gradient(transparent 0 7px,#f9cc7659 8px,transparent 10px);mask-image:radial-gradient(ellipse,#000,transparent 70%);animation:reel-light 3s infinite alternate}
+.prop-4{width:90%;height:100%;top:-10%;left:-20%;background:radial-gradient(ellipse at 60% 48%,#ffda9038,transparent 50%)}
+@keyframes reel-steam{0%{opacity:0;transform:scale(.3)}35%{opacity:.9}100%{opacity:0;transform:translate(12px,-56px) skew(-15deg)}}
+@keyframes reel-roll{from{translate:0 -16px;opacity:.1}to{translate:0 0}}
+.prop-1:before{content:'';position:absolute;top:-62px;left:-36px;width:32px;height:90px;border-radius:22% 22% 12% 12%;background:linear-gradient(#322d26 12%,#100e0b 13% 17%,transparent 18% 91%,#211c16 92%),linear-gradient(90deg,#191918,#776d5f 21%,#37342d 45%,#151613);box-shadow:4px 4px 7px #0008}
+.prop-3:after{content:'';position:absolute;top:62%;left:35%;width:44px;height:27px;border-radius:55% 48% 64% 41%;transform:rotate(-18deg);background:radial-gradient(ellipse at 33% 16%,#c2af91,#585550 33%,#1e2021 70%);box-shadow:3px 3px 5px #000b}
+.prop-4:after{content:'';position:absolute;top:71%;left:49%;width:43%;height:8%;background:linear-gradient(120deg,#82755e,#cfb589 50%,#8c7d62);background-size:190%;animation:reel-sun 6s ease-in-out alternate infinite;transform:skewX(-31deg) rotate(7deg);box-shadow:2px 3px 6px #0008}
+/* Вырез спинки и сиденья из исходного кадра, без копии файла. */
+.prop-0{width:24%;height:22%;top:38%;left:40%;filter:drop-shadow(3px 7px 4px #100c0988);animation:reel-seat 3s ease-in-out both}
+.prop-0:after{content:'';position:absolute;inset:0;background:var(--shot) 49% 77% / 529% 424%;clip-path:polygon(evenodd,0 0,48% 4%,100% 0,90% 36%,96% 42%,93% 96%,88% 96%,85% 58%,12% 58%,10% 99%,5% 99%,1% 42%,6% 37%,0 0,12% 19%,14% 25%,86% 25%,88% 19%,12% 19%,0 0,15% 30%,16% 36%,84% 36%,85% 30%,15% 30%,0 0)}
+@keyframes reel-seat{0%{transform:translateX(-8%) rotate(2deg)}100%{transform:translateX(64%) rotate(-3deg)}}
+@keyframes reel-sun{to{background-position:100% 0}}
+.reels[data-screen=lock] .reel-copy:before{content:'';width:14px;height:12px;background:var(--gold);border-radius:3px;box-shadow:0 -5px 0 -3px #0f1721,0 -6px 0 -1px var(--gold)}
