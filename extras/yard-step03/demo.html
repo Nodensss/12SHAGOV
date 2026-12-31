@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Решение · Шаг 03 · Истории одного двора</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f6edde;background:#0b100f;font:16px/1.45 Arial,sans-serif;--gold:#ecca90;--edge:#37423d;--soft:#bac3b9}button{cursor:pointer;min-height:44px;background:#1a2522;border:1px solid var(--edge);color:inherit;border-radius:12px;padding:8px 14px;font:600 14px Arial,sans-serif}button:hover{border-color:var(--gold)}button:focus-visible{outline:2px solid #fff3ac;outline-offset:2px}button:disabled{opacity:.42;cursor:default}
+body{background:radial-gradient(ellipse at 68% 28%,#21322d 0%,transparent 61%),#0b100f}
+main{width:min(100%,1080px);margin:auto;height:100vh;height:100dvh;min-height:610px;display:grid;grid-template-columns:52% 48%;grid-template-rows:1fr auto auto 1fr;padding:24px}
+header,section,nav,#rail{grid-column:2;padding:0 6%}
+header{align-self:end}header>div,nav,.top,.row{display:flex;align-items:center;justify-content:space-between}
+.small,small{font:bold 11px/1.4 Arial,sans-serif;color:var(--gold);letter-spacing:2px;text-transform:uppercase}
+#grid{background:transparent;border:none;padding:0;color:var(--soft);font-size:13px;font-weight:400;display:flex;align-items:center}#grid svg{margin-right:8px}
+h1,h2{font:normal clamp(38px,5vw,66px)/1.04 Georgia,serif;margin:14px 0 0;letter-spacing:-1px}
+#lead{font:normal 20px/1.4 Georgia,serif;margin:16px 0;color:#dddacf;min-height:83px}
+#rail{display:flex;align-items:center;margin:15px 0 0;align-self:start}#rail button{position:relative;flex:1;background:none;border:0;padding:0;margin-right:4px}#rail button:before{content:'';position:absolute;top:50%;left:0;right:0;height:3px;border-radius:6px;background:#43504a}#rail .here:before{background:var(--gold);box-shadow:0 0 12px #ffc87a80}#rail .seen:before{background:#9e956f}
+#host{grid-row:1/5;grid-column:1;min-height:0;overflow:hidden;border:1px solid #465148;border-radius:18px;background:#101715;box-shadow:0 14px 50px #0006}yard-picture{height:100%}nav button{min-height:50px}nav button+button{margin-left:7px}.gold{background:var(--gold);color:#18211b;border-color:transparent}#wheel{flex:1}#back{font:24px Arial;line-height:1}dialog{position:fixed;top:50%;left:50%;bottom:auto;right:auto;transform:translate(-50%,-50%);margin:0;color:inherit;background:#131e1b;border:1px solid #4a584f;border-radius:20px;padding:20px;width:min(94%,530px);max-height:92vh;max-height:92dvh;overflow:auto}dialog::backdrop{background:#030908ce}h2{font-size:32px;margin:6px 0 14px}dialog p{color:#c6cfc8;font-size:15px}#close{font-size:23px;background:transparent;padding:0 12px;border:0}.choices button{display:block;width:100%;margin-bottom:7px;text-align:left}.choices .gold:before{content:"✓  "}#result{color:#ffe7bd;line-height:1.55;min-height:86px}#tiles{display:grid;grid-template-columns:1fr 1fr;gap:6px}#tiles button{display:flex;padding:5px;text-align:left;align-items:center;font-size:13px;overflow-wrap:anywhere}#tiles img{width:38px;border-radius:7px;margin-right:7px}#tiles .on{border-color:var(--gold)}
+@media(max-width:740px){main{display:flex;flex-direction:column;min-height:545px;padding:0 10px 8px;padding-bottom:max(8px,env(safe-area-inset-bottom))}header,section,nav,#rail{padding:0 3px}h1{display:none}header{align-self:stretch}#lead{font:15px/1.3 Arial,sans-serif;min-height:0;margin:0 0 9px}#host{flex:1;min-height:230px;border-radius:14px}#rail{width:100%;margin:0;height:23px}#rail button{min-height:22px}nav button{padding:6px 12px;min-height:46px}.small{font-size:10px;letter-spacing:1.5px}dialog{padding:14px}#tiles img{width:29px}#tiles button{font-size:12px}#grid{font-size:12px}}
+@media(max-height:600px){dialog h2{font-size:23px;margin:0}dialog p{font-size:14px;margin:8px 0}#result{min-height:0}#lead{font-size:14px}main{min-height:535px}nav button{min-height:44px}}
+</style>
+<body><main>
+<header><div><span class="small">Шаг 03 · Решение</span><button id="grid"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor"><path d="M1 1h5v5H1zM10 1h5v5h-5zM1 10h5v5H1zM10 10h5v5h-5z"/></svg><span></span></button></div><h1>Решение</h1></header>
+<section><p id="lead" aria-live="polite"></p></section>
+<div id="host"></div>
+<div id="rail"></div>
+<nav><button id="back" aria-label="Предыдущий кадр">←</button><button id="wheel"></button><button id="next" class="gold"></button></nav>
+</main><dialog aria-labelledby="modalTitle" id="modal"><div class="top"><small id="tag"></small><button aria-label="Закрыть" id="close">×</button></div><div id="body"></div></dialog>
+<script>
+if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function(...items){this.textContent='';this.append(...items)};
+/*DATA*/
+/*COMPONENT*/
+(()=>{
+const $=s=>document.querySelector(s), modal=$('#modal'), box=$('#body'), ids=Object.keys(frames), names=['Две галочки','Лишняя смена','Не тот ключ','Воскресенье','Маршрут изменён'], pad=n=>String(n).padStart(2,'0');
+const leads=[
+'Я предложил Лене забрать Тимку после кружка. С утра в четвёртый раз проверяю телефон.',
+'Бригадир ждёт ответ. Смена может затянуться до девяти. В семь я обещал быть на группе.',
+'Сегодня комнату открываю я. До начала двадцать минут. Ключ в замке не поворачивается.',
+'Один из вариантов. Я прошу Тамару помочь. Она поворачивает бирку к свету.',
+'Лена звонит, когда я уже на остановке. Сегодня Тимка проведёт день с папой.',
+'Обидно. Я вышел на полчаса раньше, чтобы успеть научить Тимку складывать самолётик.',
+'Автобус не придёт. Я промок до нитки. До начала группы ещё двадцать минут.',
+'Один из вариантов. Иду на группу пешком. На этот раз придётся войти с опозданием.',
+'На кухне тихо. За эту неделю многое пошло совсем не так, как я задумал.',
+'Смотрю на руку. Впервые это происходит по эту сторону стекла. С чего я начну завтра?'];
+const map=[0,1,2,2,3,3,4,4,5,5],storeKey='yard03-demo-1';
+let state={index:0,answers:[[],[],[],[],[]],done:{},end:-1}, pic;
+try{const p=JSON.parse(localStorage.getItem(storeKey));if(p&&ids[p.index]&&p.answers.length===5&&p.done)state=p}catch{}
+const save=()=>{try{localStorage.setItem(storeKey,JSON.stringify(state))}catch{}};
+const button=(parent,label,fn,cls='')=>{let b=document.createElement('button');b.textContent=label;b.onclick=fn;b.className=cls;parent.append(b);return b};
+const counts=i=>state.answers[i].filter(Boolean).length;
+function caption(){let k=map[state.index];$('#wheel').textContent=k===5?(state.end<0?'Мой выбор':'Мой выбор ✓'):'Руль · '+counts(k)+'/3'}
+function draw(n){
+ if(n<0||n>9)return;
+ state.index=n;save();
+ const id=ids[n],f=frames[id];
+ $('#grid span').textContent='Кадры  '+pad(n+1)+' / 10';$('#lead').textContent=leads[n];
+ $('#back').disabled=!n;$('#next').textContent=n===9?'С начала':'Далее →';caption();
+ const rail=$('#rail');rail.textContent='';
+ ids.forEach((v,i)=>{let b=button(rail,'',()=>draw(i),n===i?'here':n>i?'seen':'');b.title=frames[v].title;b.setAttribute('aria-label',pad(i+1)+' '+b.title);if(n===i)b.setAttribute('aria-current','step')});
+ pic=document.createElement('yard-picture');pic.config={id,frame:f,number:n+21,memory:memories[f.memory]};pic.setAttribute('scene',id);
+ const style=document.createElement('style');style.textContent=`
+ :host{background:#0d1412;color:#fff4df;--gold:#ecca90}
+ .art{background:radial-gradient(ellipse,#34423c,#0b100f 90%)}.frame{left:50%;top:50%;transform:translate(-50%,-50%)}
+ .frame>img,canvas,.glow,.spots{top:0;left:0;right:0;bottom:0}
+ .panel{background:#14201d;padding:3px 14px 12px;border-color:#37423d}
+ strong{font:normal 23px/1.1 Georgia,serif}.labels,.actions{gap:0;flex-wrap:nowrap}.labels{margin-top:0}.labels button{flex:1;background:#202e29}.labels button+button,.actions button+button{margin-left:7px}button{border-radius:11px}.mark{border-radius:50%}.memory{font-weight:400}
+ @media(max-width:520px){.panel{padding:1px 9px 9px}button{font-size:13px;padding:6px}.memory{font-size:12px}strong{font-size:20px}p{font-size:14px;line-height:1.32;margin-bottom:8px}}
+ @media(max-width:355px){strong{font-size:17px}button{font-size:12px}.memory{font-size:11px}.actions button{padding:5px}}
+ `;pic.shadowRoot.append(style);
+ pic.addEventListener('yard-action',e=>{(state.done[id]||(state.done[id]=[])).push(e.detail.point);save()});
+ $('#host').replaceChildren(pic);if(state.done[id]){pic.done=new Set(state.done[id]);pic.show(false)}
+}
+function open(tag,title){$('#tag').textContent=tag;box.innerHTML='<h2 id="modalTitle"></h2>';$('#modalTitle').textContent=title;if(!modal.open)modal.showModal();modal.scrollTop=0}
+function gallery(){
+ open('Шаг 03 · Решение','Все кадры');
+ box.insertAdjacentHTML('beforeend','<p>Нажми на огоньки в кадре или выбери деталь по названию. В «Руле» можно менять решения. Кадры 04 и 08 показывают отдельные варианты сюжета.</p><div id="tiles"></div>');
+ ids.forEach((v,i)=>{const b=button($('#tiles'),pad(i+1)+'  '+frames[v].title,()=>{modal.close();draw(i)},i===state.index?'on':'');let img=new Image();img.src=pics[v];img.alt='';b.prepend(img)});
+}
+function choose(k,j){
+ const end=k===5, w=wheels[k], part=end?null:w.parts[j];
+ open(end?'Шаг 03 · На завтра':'Руль · '+names[k]+' · '+(j+1)+'/3',end?'С чего начать завтра?':part.text);
+ const opts=end?finale:w.zones.map(z=>({label:z.title,text:part.options.find(o=>o.zone===z.id).text,id:z.id}));
+ box.insertAdjacentHTML('beforeend','<p>'+(end?'Можно вернуться и попробовать другой вариант.':'Выбери, как поступить с этой частью ситуации. Можно передумать.')+'</p><div class="choices"></div><p id="result" aria-live="polite"></p><div class="row"></div>');
+ const selected=()=>end?state.end:opts.findIndex(o=>o.id===state.answers[k][j]);
+ const highlight=()=>{const sel=selected();document.querySelectorAll('.choices button').forEach((b,i)=>{b.classList.toggle('gold',i===sel);b.setAttribute('aria-pressed',String(i===sel))});$('#result').textContent=sel<0?'':opts[sel].text;caption()};
+ opts.forEach((o,i)=>button($('.choices'),o.label,()=>{if(end)state.end=i;else state.answers[k][j]=o.id;save();highlight()}));highlight();
+ if(!end&&j>0)button($('.row'),'← Назад',()=>choose(k,j-1));else button($('.row'),'К кадру',()=>modal.close());
+ button($('.row'),end?(state.index===8?'К финалу':'Готово'):j===2?'Готово':'Дальше →',()=>{if(!end&&j<2)choose(k,j+1);else{modal.close();if(end&&state.index===8)draw(9)}},'gold');
+}
+$('#close').onclick=()=>modal.close();$('#grid').onclick=gallery;
+$('#wheel').onclick=()=>{let k=map[state.index],i=k<5?wheels[k].parts.findIndex((p,j)=>!state.answers[k][j]):0;choose(k,Math.max(0,i))};
+$('#next').onclick=()=>draw((state.index+1)%10);$('#back').onclick=()=>draw(state.index-1);
+document.addEventListener('keydown',e=>{if(modal.open)return;if(e.key==='ArrowRight')draw(state.index+1);if(e.key==='ArrowLeft')draw(state.index-1);if(e.key==='Escape'){if(pic.pick>=0)pic.resetDetail();else if(pic.past)pic.show(false)}});
+let start;$('#host').addEventListener('touchstart',e=>{start=e.touches.length===1&&!e.composedPath().some(v=>v.tagName==='BUTTON')?e.touches[0]:null},{passive:true});
+$('#host').addEventListener('touchend',e=>{if(!start)return;let t=e.changedTouches[0],x=t.clientX-start.clientX;if(Math.abs(x)>62&&Math.abs(x)>Math.abs(t.clientY-start.clientY)*2)draw(state.index-Math.sign(x));start=null},{passive:true});
+draw(state.index)
+})();
+</script></body></html>
