@@ -1,0 +1,20 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Кадр в приложении</title>
+<style>body{background:#101512;color:#f5eede;max-width:440px;margin:auto;padding:16px;font:16px/1.45 system-ui}yard-picture{height:65vh;max-height:650px;border-radius:16px;overflow:hidden} button{background:#f0d7b1;color:#141310;padding:12px 15px;border:0;border-radius:8px;font:inherit}</style>
+<script defer src="./yard.js"></script>
+<h2>Кадр в приложении</h2>
+<yard-picture scene="2-05-timka"></yard-picture>
+<p aria-live="polite">Коснись огонька и выбери действие.</p>
+<button type="button">Показать рюкзак</button>
+<script>
+const picture=document.querySelector('yard-picture');
+picture.addEventListener('yard-action',event=>{
+ document.querySelector('p').textContent='Выбрано «'+event.detail.label+'»'+(event.detail.support?' · '+event.detail.support:'');
+});
+document.querySelector('button').onclick=e=>{
+ const bag=picture.getAttribute('scene')==='2-09-backpack';
+ picture.setAttribute('scene',bag?'2-05-timka':'2-09-backpack');
+ e.currentTarget.textContent=bag?'Показать рюкзак':'Показать рисунок';
+ document.querySelector('p').textContent='Коснись огонька и выбери действие.';
+};
+</script></html>

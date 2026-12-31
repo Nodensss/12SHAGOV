@@ -216,6 +216,7 @@ const clamp = value => Math.min(1, Math.max(0, Number.isFinite(value) ? value : 
 
 // Управление звуком игры. Без AudioContext (старый браузер, тесты в Node) все методы тихо ничего не делают.
 export function createSound({ storage = globalThis.localStorage, AudioContextClass = globalThis.AudioContext || globalThis.webkitAudioContext, root = globalThis.document } = {}) {
+  let effectsBus=null, effectsVolume=1;
   let enabled = false, volume = 0.8, bedVolume = 1, ctx = null, master = null, wanted = null, current = null;
   try { enabled = storage?.getItem(SOUND_KEY) === 'on'; } catch { enabled = false; }
 
@@ -237,6 +238,7 @@ export function createSound({ storage = globalThis.localStorage, AudioContextCla
     master = ctx.createGain();
     master.gain.value = volume;
     master.connect(limiter);
+    effectsBus=ctx.createGain(); effectsBus.gain.value=effectsVolume; effectsBus.connect(master);
     limiter.connect(ctx.destination);
     return ctx;
   }
@@ -280,6 +282,9 @@ export function createSound({ storage = globalThis.localStorage, AudioContextCla
       volume = clamp(config?.volume);
       bedVolume = config?.ambienceVolume === undefined ? 1 : clamp(config.ambienceVolume);
       if (master) master.gain.value = volume;
+      effectsVolume=config?.effectsVolume===undefined?1:clamp(config.effectsVolume);
+      if(effectsBus)effectsBus.gain.value=effectsVolume;
+      if(current){current.bus.gain.cancelScheduledValues(ctx.currentTime);current.bus.gain.value=bedVolume;}
     },
     setEnabled(value) {
       enabled = !!value;
@@ -293,7 +298,7 @@ export function createSound({ storage = globalThis.localStorage, AudioContextCla
     play(name, delay = 0) {
       if (!enabled || !EFFECTS[name] || !context()) return false;
       if (ctx.state !== 'running') ctx.resume().then(applyAmbience).catch(() => {});
-      EFFECTS[name](ctx, master, ctx.currentTime + 0.02 + delay);
+      EFFECTS[name](ctx, effectsBus, ctx.currentTime + 0.02 + delay);
       publish('effect', name);
       return true;
     },

@@ -1,3 +1,5 @@
+import {paint,moving,impact,mapCamera,detailButton} from "./world.js";
+import {desktop, settings,prefs} from "./platform.js";
 import {
   wordsOf, requestDraft, changeRequest, canLeaveRequest, leaveRequest, requestText,
   advance, answerLater, choose, deleteEntry, fill, freshGame, GAME_KEY, depthOf, isLocked, itemsOf, leaveJournal, linesOf, loadGame, markDone, picked, scaledSkills,
@@ -9,6 +11,9 @@ import {
 import { canUse, playTurn, restoreBattle, skillsOf, startBattle, validateFight } from './battle.js';
 import { createSound } from './sound.js';
 
+import {openReels} from './reels.js';
+import {morning, replies} from './data/reels.js';
+let details={};
 const root = document.querySelector('#game');
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   navigator.serviceWorker.register(new URL('../sw.js', import.meta.url)).catch(() => {});
@@ -26,6 +31,8 @@ const MAP_VIEW_KEY = '12shagov-game-map-view';
 let mapView = 'map';
 try { if (localStorage.getItem(MAP_VIEW_KEY) === 'tiles') mapView = 'tiles'; } catch { /* Storage can be unavailable. */ }
 const failedMaps = new Set();
+const failedArt = new Set();
+let yard;
 const sound = createSound();
 let soundMap = {};
 let view = { name: 'menu' }, journalIndex = null, draftTimer, storageOk = true;
@@ -239,7 +246,9 @@ function windowsSection(step, head, fresh) {
 
 function stepSection(step) {
   const list = index.chapters.filter(item => item.step === step.id), done = list.filter(item => picked(game).has(item.id)).length;
-  const head = '<div class="g-section-head"><div><span class="g-step">' + h(step.title) + '</span><h2>' + h(step.name) + '</h2></div><span class="g-count">' + done + ' / ' + list.length + '</span></div>';
+  const movie = (step.id===1 && game.chapters['trial01-trap']?.done || step.id===2 && game.chapters['step02-night']?.done)
+    ? `<button class="g-btn g-secondary" data-act="reels" data-id="movie${step.id}">Мой сериал · ${step.id} серия</button>` : '';
+  const head = movie + '<div class="g-section-head"><div><span class="g-step">' + h(step.title) + '</span><h2>' + h(step.name) + '</h2></div><span class="g-count">' + done + ' / ' + list.length + '</span></div>';
   if (step.after && !picked(game).has(step.after)) {
     return '<section class="g-section is-locked">' + head + '<div class="g-card g-card-off"><strong>Закрыто</strong><small>' + h(step.lockedText || 'Откроется, когда первый шаг будет пройден целиком — вместе с боссом и последним испытанием.') + '</small></div></section>';
   }
@@ -262,16 +271,50 @@ function stepSection(step) {
     }).join('') + '</div></section>';
 }
 
+function titleScreen(){
+  const started=Object.keys(game.chapters).length||Object.keys(game.fights).length;
+  return `<section class="title-screen"><div class="g-eyebrow">Истории одного двора · 12 шагов</div>
+    <h1 tabindex="-1">Истории<br>одного двора</h1>
+    <nav aria-label="Главное меню">
+    ${started?'<button data-act="resume">Продолжить</button>':''}
+    <button data-act="begin">Начать историю</button><button data-act="path">Мой путь</button>
+    <button data-act="diary">Дневник</button><button data-act="world">Карта мира</button>
+    <button data-act="bag">Рюкзак</button><button data-act="gallery">Воспоминания</button>
+    <button data-act="settings">Настройки</button>${desktop?'<button data-act="exit">Выход</button>':''}</nav></section>`;
+}
+function begin(){
+  const first=index.chapters[0].id;
+  const start=()=>{
+    if(game.chapters[first]){
+      if(!confirm('Начать первую главу заново? Её выборы будут заменены. Дневник сохранится.'))return;
+      actions.restart(first);
+    }else startChapter(first);
+  };
+  try{if(localStorage.getItem('yard-intro')||!moving())return start()}catch{return start()}
+  const film=document.createElement('dialog');film.className='intro';
+  film.innerHTML='<div><strong>Двенадцать шагов</strong><p>'+Array.from({length:12},(_,i)=>i+1).join(' · ')+'</p></div><button class="g-btn g-secondary">Пропустить</button>';
+  document.body.append(film);film.showModal();
+  film.addEventListener('animationend',e=>{if(e.target===film)film.close()});
+  const timer=setTimeout(()=>film.close(),10000);
+  film.querySelector('button').onclick=()=>film.close();
+  film.onclose=()=>{clearTimeout(timer);film.remove();try{localStorage.setItem('yard-intro','1')}catch{} start()};
+}
+function resume(){
+  const have=picked(game);
+  const next=index.chapters.find(i=>!have.has(i.id)&&!isLocked(i,game)&&(!index.steps.find(s=>s.id===i.step)?.after||have.has(index.steps.find(s=>s.id===i.step).after)));
+  if(!next)return actions.path();
+  if(next.type==='fight'||next.type==='trial')actions[next.type](next.id);
+  else startChapter(next.id);
+}
+
 function menu() {
   const later = Object.values(game.journal).filter(e => e.later && !e.text).length;
   const saved = Object.values(game.journal).filter(e => e.text).length;
   const variant = vocab.variants.find(v => v.id === game.variant), found = itemsOf(items, game).filter(i => i.found).length;
   const steps = index.steps || [{ id: 1, title: 'Шаг первый', name: '', layout: 'path' }];
   return '<header class="g-top"><a class="g-back" href="../">← Свой путь</a></header>' +
-    '<main class="g-main g-menu"><div class="g-eyebrow">Сюжетная игра · 12 шагов</div><h1 tabindex="-1">Истории<br>одного двора</h1>' +
-    '<p class="g-lead">Сцены, где решаешь ты. У каждого шага свои правила. В конце сцены — страница личного дневника, которую можно оставить пустой.</p>' +
-    levelBar() + '<div class="g-row g-wrap g-tools"><button class="g-btn g-secondary" data-act="bag">Рюкзак · ' + found + ' из ' + items.length + '</button>' +
-    '<button class="g-btn g-secondary" data-act="diary">Дневник' + (saved || later ? ' · ' + [saved ? saved + ' зап.' : '', later ? later + ' отл.' : ''].filter(Boolean).join(', ') : '') + '</button></div>' +
+    '<main class="g-main g-menu">'+titleScreen()+'<section id="journey"><h2>Мой путь</h2>'+levelBar()+
+    '<p class="g-lead">Рюкзак · '+found+' из '+items.length+' · Дневник · '+saved+' записей · '+later+' отложено</p></section>' +
     steps.map(stepSection).join('') +
     (index.nextStep ? '<div class="g-card g-card-off g-next-step"><span class="g-step">Дальше</span><strong>' + h(index.nextStep.title) + '</strong><small>' + h(index.nextStep.teaser) + '</small></div>' : '') +
     '<div class="g-row g-wrap"><button class="g-btn g-quiet" data-act="variant">Герой: ' + h(variant ? variant.label : 'выбрать') + '</button>' +
@@ -290,7 +333,7 @@ function bagScreen() {
   return '<header class="g-top"><button class="g-back" data-act="menu">← Главы</button><span class="g-scene">Рюкзак</span></header>' +
     '<main class="g-main g-bag"><h1 tabindex="-1">Рюкзак</h1><p class="g-lead">То, что герой унёс из сцен. Часть находок зависит от твоих решений — все за одно прохождение не собрать.</p>' +
     steps.map(step => { const list = all.filter(i => i.step === step.id); return list.length ? '<h2>' + h(step.title) + '</h2><div class="g-finds">' + list.map(i => i.found
-      ? '<div class="g-find' + (i.kind === 'support' ? ' is-support' : '') + '">' + iconHtml(i, 'g-find-icon') + '<strong>' + h(i.name) + '</strong><small>' + h(i.text) + '</small></div>'
+      ? '<button data-act="examine" data-id="' + h(i.id) + '" class="g-find' + (i.kind === 'support' ? ' is-support' : '') + '">' + iconHtml(i, 'g-find-icon') + '<strong>' + h(i.name) + '</strong><small>' + h(i.text) + '</small></button>'
       : '<div class="g-find is-unknown">' + iconHtml(i, 'g-find-icon') + '<strong>???</strong><small>Ещё не найдено</small></div>').join('') + '</div>' : ''; }).join('') + '</main>';
 }
 
@@ -448,7 +491,8 @@ function pickQuestion(chapter, scene) {
   if (journalIndex == null) {
     const selected = scene.questionIds.indexOf(progress.question);
     const withDraft = scene.questionIds.findIndex(id => { const e = game.journal[id]; return e && e.draft && e.draft !== e.text; });
-    journalIndex = selected >= 0 ? selected : Math.max(0, withDraft);
+    const hint = chapter.id==='step01-only-once' ? scene.questionIds.indexOf('q.step01.'+(replies[game.reelReply]?.[2] || 'repeat')) : -1;
+    journalIndex = selected >= 0 ? selected : withDraft >= 0 ? withDraft : Math.max(0,hint);
   }
   const id = scene.questionIds[journalIndex % scene.questionIds.length];
   if (progress.question !== id) { progress.question = id; persist(); }
@@ -463,6 +507,54 @@ function journal(chapter, scene) {
     '<div class="g-row g-between"><span class="g-status" id="g-status" role="status">' + (entry?.draft ? 'Черновик сохранён' : '') + '</span>' +
     (scene.questionIds.length > 1 ? '<button class="g-link" data-act="other-question">Другой вопрос</button>' : '') + '</div></main>' +
     '<footer class="g-foot"><button class="g-btn g-primary" data-act="journal-save">Сохранить в дневник</button><button class="g-btn g-secondary" data-act="journal-later">Ответить позже</button></footer>';
+}
+
+function writeTools(){
+  for(const area of root.querySelectorAll('textarea[data-question]')){
+    const tools=document.createElement('div');tools.className='writer';
+    tools.innerHTML=`<button class="g-link" type="button">Сосредоточиться</button>
+      <button class="g-link" type="button">Шрифт</button><button class="g-link" type="button">На весь экран</button>
+      <details><summary>С чего начать?</summary>Что запомнилось в этой сцене? Можно описать одно ощущение или вернуться к вопросу позже.</details>`;
+    area.before(tools);
+    tools.children[0].onclick=e=>{
+      const active=area.parentElement.classList.toggle('writing');
+      e.currentTarget.textContent=active?'Вернуться':'Сосредоточиться';area.focus();
+    };
+    tools.children[1].onclick=()=>{area.classList.toggle('book-type');area.focus()};
+    if(!document.fullscreenEnabled)tools.children[2].hidden=true;
+    tools.children[2].onclick=()=>{
+      if(document.fullscreenElement)document.exitFullscreen();
+      else area.parentElement.requestFullscreen().then(()=>area.focus());
+    };
+  }
+}
+function knownFrames(){
+  const have=picked(game);
+  return (game.pictures||[]).filter(id=>{
+    const frame=yard?.frames?.[id];
+    return frame&&!frame.requires?.some(condition=>!have.has(condition));
+  });
+}
+function gallery(){
+  const ids=knownFrames();
+  return `<header class="g-top"><button class="g-back" data-act="menu">← Главы</button></header>
+    <main class="g-main"><h1>Воспоминания</h1>${ids.length?'':'Здесь появятся увиденные кадры истории.'}
+    <div class="photos">${ids.map(id=>`<button data-act="photo" data-id="${h(id)}"><img loading="lazy" src="art/${h(id)}.webp" alt="">${h(yard.frames[id].title)}</button>`).join('')}</div></main>`;
+}
+function photo(id,opener){
+  if(!knownFrames().includes(id)||!customElements.get('yard-picture'))return;
+  const frame=yard.frames[id],memory=picked(game).has(frame.memoryRequires)?yard.frames[frame.memory]:null;
+  inspectPicture({id,frame,memory,number:Object.keys(yard.frames).indexOf(id)+1},opener,()=>{opener.disabled=true});
+}
+function examine(id,opener){
+  const item=itemsOf(items,game).find(i=>i.found&&i.id===id);
+  if(!item)return;
+  const dialog=document.createElement('dialog');dialog.className='yard-panel object';
+  const chapter=index.chapters.find(c=>c.id===item.when||Object.values(game.chapters[c.id]?.choices||{}).includes(item.when));
+  const related=Object.values(yard?.bindings?.[chapter?.id]||{}).find(key=>knownFrames().includes(key));
+  dialog.innerHTML=`${iconHtml(item,'g-find-icon')}<h2>${h(item.name)}</h2><p>${h(item.text)}</p>${related?'<button class="g-btn g-secondary">Вспомнить</button>':''}<form method="dialog"><button class="g-btn g-primary">Закрыть</button></form>`;
+  if(related)dialog.querySelector('.g-secondary').onclick=e=>photo(related,e.currentTarget);
+  dialog.onclose=()=>{dialog.remove();opener.focus({preventScroll:true})};document.body.append(dialog);dialog.showModal();sound.play('choice');
 }
 
 function diary() {
@@ -481,9 +573,127 @@ function diary() {
     (items.length || Object.keys(game.chapters).length ? '<button class="g-link g-danger" data-act="wipe">Удалить все записи и прогресс игры</button>' : '') + '</main>';
 }
 
+// Проверяем доступ по уже показанным репликам. Картинка никогда не выбирает ветку.
+function illustration() {
+  const mapping = yard?.bindings?.[view.id];
+  if (!mapping || !window.customElements?.get('yard-picture')) return null;
+  let key = '*', shown = [];
+  if (view.name === 'play') {
+    if (!root.querySelector('.g-log')) return null;
+    const chapter = chapterOf(view.id), progress = game.chapters[view.id];
+    key = progress.scene;
+    shown = linesOf(chapter.scenes[key], game).slice(0, progress.line + 1);
+  } else if (view.name !== 'fight' && view.name !== 'trial') return null;
+  const id = mapping[key], frame = yard.frames?.[id];
+  if (!frame || !/^[a-z0-9-]+$/.test(id) || failedArt.has(id)) return null;
+  const have = picked(game);
+  if (frame.requires?.some(condition => !have.has(condition))) return null;
+  if (frame.fromLine && !shown.some(line => line.id === frame.fromLine)) return null;
+  const memory = have.has(frame.memoryRequires) ? yard.frames[frame.memory] : null;
+  return { id, frame, memory, number: Object.keys(yard.frames).indexOf(id) + 1 };
+}
+
+function inspectPicture(config, opener, fallback) {
+  const panel = document.createElement('dialog');
+  panel.className = 'g-viewer';
+  panel.setAttribute('aria-label', config.frame.title);
+  panel.innerHTML = '<header><span>Детали кадра</span><button type="button" autofocus>Закрыть <span aria-hidden="true">×</span></button></header>';
+  const picture = document.createElement('yard-picture');
+  picture.config = config;
+  picture.addEventListener('yard-inspect',()=>sound.play('choice'));
+  picture.setAttribute('scene', config.id);
+  panel.append(picture);
+  const x = window.scrollX, y = window.scrollY, log = root.querySelector('.g-log, .g-battle-log');
+  const logTop = log?.scrollTop;
+  const token = 'yard-' + performance.now();
+  function close(fromBack = false) {
+    if (!panel.isConnected) return;
+    removeEventListener('popstate', back);
+    removeEventListener('pagehide', back);
+    panel.close();
+    panel.remove();
+    if (!fromBack && history.state?.picture === token) history.back();
+    opener.focus({preventScroll:true});
+    window.scrollTo(x, y);
+    if (log) log.scrollTop = logTop;
+  }
+  function back() { close(true); }
+  panel.querySelector('button').onclick = () => close();
+  panel.addEventListener('cancel', event => { event.preventDefault(); close(); });
+  panel.addEventListener('click', event => { if (event.target === panel) close(); });
+  picture.addEventListener('yard-error', () => { close(); fallback(); });
+  document.body.append(panel);
+  panel.showModal();
+  history.pushState({picture:token}, '');
+  addEventListener('popstate', back);
+  addEventListener('pagehide', back);
+}
+
+function mountIllustration() {
+  const config = illustration();
+  if (!config) return;
+  const {id, frame} = config;
+  const opener = document.createElement('button');
+  opener.type = 'button';
+  opener.className = 'g-inspect';
+  opener.dataset.picture = id;
+  opener.setAttribute('aria-haspopup', 'dialog');
+  opener.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M10 7v6M7 10h6"/></svg>Рассмотреть';
+  const image = new Image();
+  image.alt = frame.title;
+  const path = 'art/' + id + '.webp';
+  let restore;
+  if (view.name === 'fight') {
+    const foe = root.querySelector('.g-foe');
+    const previous = foe.querySelector('img');
+    previous.replaceWith(image);
+    root.querySelector('.g-top').insertBefore(opener, root.querySelector('.g-sound'));
+    restore = () => { image.replaceWith(previous); opener.remove(); };
+  } else {
+    const slot = document.createElement('div');
+    slot.className = 'g-illustration';
+    slot.append(image, opener);
+    slot.style.setProperty('--shot', 'url("' + path + '")');
+    const story = root.querySelector('.g-story-art');
+    const trap = root.querySelector('.g-trap');
+    if (story) {
+      const blank = story.querySelector('.g-scene-window');
+      if (blank) blank.replaceWith(slot);
+      else story.prepend(slot);
+      restore = () => blank ? slot.replaceWith(blank) : slot.remove();
+    } else if (view.name === 'play') {
+      // Снимаем обёртку при ошибке, не пересоздавая реплики и кнопки.
+      const wrapper = document.createElement('section');
+      wrapper.className = 'g-story-art';
+      const log = root.querySelector('.g-log'), footer = root.querySelector('.g-foot');
+      log.before(wrapper);
+      wrapper.append(slot, log, footer);
+      restore = () => wrapper.replaceWith(log, footer);
+    } else {
+      if (trap) trap.replaceWith(slot);
+      else root.querySelector('.g-trial').prepend(slot);
+      restore = () => trap ? slot.replaceWith(trap) : slot.remove();
+    }
+  }
+  function fallback() {
+    failedArt.add(id);
+    restore();
+  }
+  image.onload=()=>{
+    if(!image.isConnected)return;
+    game.pictures??=[];
+    if(!game.pictures.includes(id)){game.pictures.push(id);persist()}
+  };
+  image.onerror = fallback;
+  image.src = path;
+  opener.onclick = () => inspectPicture(config, opener, fallback);
+}
+
 function render() {
-  root.innerHTML = view.name === 'fight' ? fightScreen() : view.name === 'trial' ? trialScreen() : view.name === 'bag' ? bagScreen() : view.name === 'play' ? play() : view.name === 'diary' ? diary() : view.name === 'variant' ? variantScreen() : menu();
+  root.innerHTML = view.name === 'gallery' ? gallery() : view.name === 'fight' ? fightScreen() : view.name === 'trial' ? trialScreen() : view.name === 'bag' ? bagScreen() : view.name === 'play' ? play() : view.name === 'diary' ? diary() : view.name === 'variant' ? variantScreen() : menu();
   root.dataset.view = view.name;
+  root.classList.toggle("fragile",Boolean(battle&&battle.hp<.3*battle.maxHp));
+  paint(view,index.chapters.find(i=>i.id===view.id)?.step,itemsOf(items,game).filter(i=>i.found&&i.kind==="support"&&i.step===2).length);
   for (const img of root.querySelectorAll('.g-map-art')) {
     const fallback = () => { failedMaps.add(Number(img.dataset.step)); render(); };
     img.addEventListener('error', fallback, { once: true });
@@ -496,6 +706,25 @@ function render() {
   }
   // Кнопка звука добавляется в шапку каждого экрана здесь, а не в разметке экранов.
   root.querySelector('.g-top')?.insertAdjacentHTML('beforeend', soundButton());
+  writeTools();
+  mountIllustration();
+  root.querySelector('.g-section-map .g-map-switch')?.insertAdjacentHTML('beforeend',
+    '<button class="g-btn g-secondary" data-act="reels" data-id="yard">Истории</button>');
+  mapCamera(root.querySelector(".g-courtyard"));
+  const stageId=game.chapters[view.id]?.scene;
+  if(view.name==='play' && view.id==='step01-only-once' && stageId==='s1-morning') {
+    const line=game.chapters[view.id].line+1;
+    if(line>=morning[0][4]) root.querySelector('.g-next')?.insertAdjacentHTML('beforebegin',
+      '<button class="g-btn g-secondary" data-act="reels" data-id="feed">Смотреть историю</button>');
+    if(line>=5) root.querySelector('.g-illustration, .g-scene-window')?.insertAdjacentHTML('beforeend',
+      '<button class="g-btn reel-phone" data-act="reels" data-id="lock">Телефон</button>');
+  }
+  document.body.dataset.scene=stageId||"";
+  if(view.name==='play'&&root.querySelector('.g-log'))detailButton(root.querySelector('.g-top'),details[view.id]?.[stageId],()=>sound.play('choice'));
+  if(view.id==="step02-night"&&stageId==="n2"){
+    const found=itemsOf(items,game).filter(i=>i.kind==="support"&&i.step===2&&i.found);
+    root.querySelector(".g-log")?.insertAdjacentHTML("afterbegin",`<div class="keepsakes">${found.map(i=>iconHtml(i,"g-find-icon")).join("")}</div>`);
+  }
   sound.ambience(ambienceFor());
   // Журнал боя прокручивается внутри себя: после хода показываем его конец — ответ тяги.
   const battleLog = root.querySelector('.g-battle-log');
@@ -504,7 +733,10 @@ function render() {
     battleLog.classList.toggle('is-clipped', battleLog.scrollHeight > battleLog.clientHeight + 1);
   }
   const log = root.querySelector('.g-log');
-  if (log) requestAnimationFrame(() => log.lastElementChild?.scrollIntoView({ block: 'end', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
+  if (log) requestAnimationFrame(() => {
+    if (!log.isConnected || document.querySelector('.g-viewer')) return;
+    log.lastElementChild?.scrollIntoView({ block: 'end', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
 }
 
 /* ---------- Действия ---------- */
@@ -533,6 +765,7 @@ function soundButton() {
 function ambienceFor() {
   const map = soundMap.ambience || {};
   if (view.name === 'fight') return battle && !battle.over ? map.fight : null;
+  if(view.name==='menu')return 'rain';
   if (view.name !== 'play') return null;
   const scene = game.chapters[view.id]?.scene;
   return map.scenes?.[view.id]?.[scene] ?? map.chapters?.[view.id] ?? null;
@@ -580,6 +813,15 @@ function dropBattle() {
 }
 
 const actions = {
+  begin,resume,photo,examine,
+  reels: (mode, opener) => openReels({mode, opener, game, sound, persist, moving, visit(id){
+    root.querySelector(`.g-section-map [data-id="${id}"]`)?.click();
+  }}),
+  path:()=>root.querySelector('#journey').scrollIntoView(),
+  world:()=> (root.querySelector('.g-section-map')||root.querySelector('.g-section:nth-of-type(4)')||root.querySelector('#journey')).scrollIntoView(),
+  gallery:()=>go({name:'gallery'}),
+  settings: () => settings(game,next=>{game=next},sound),
+  exit: () => {if(desktop)window.close()},
   'map-view': id => {
     if (id !== 'map' && id !== 'tiles') return;
     mapView = id;
@@ -611,10 +853,12 @@ const actions = {
   skill: id => {
     const fight = fights.get(view.id), skill = fightSkills().find(s => s.id === id);
     if (!battle || !skill || !canUse(battle, skill)) return;
+    const beforeTurn=battle;
     battle = playTurn(battle, fight, skill);
     if (battle.over) { view.levelUp = battle.over === 'win' && !game.fights[fight.id]?.won; recordFight(game, fight.id, battle.over === 'win'); }
     keepBattle();
     render();
+    impact(id,beforeTurn,battle);
     if (battle.over) window.scrollTo(0, 0);
   },
   diary: () => go({ name: 'diary' }),
@@ -728,8 +972,12 @@ async function boot() {
   try {
     [index, vocab, { skills }, { items }] = await Promise.all([json('./data/episodes.json'), json('./data/vocab.json'), json('./data/skills.json'), json('./data/items.json')]);
     // Без файла настроек звука игра остаётся рабочей: просто без фонов.
-    soundMap = await json('./data/sounds.json').catch(() => ({}));
-    sound.configure(soundMap);
+    [soundMap, yard,details] = await Promise.all([
+      json('./data/sounds.json').catch(() => ({})),
+      json('./data/yard.json').catch(() => null),
+      json('./data/details.json').catch(()=>({}))
+    ]);
+    sound.configure({...soundMap,...prefs});
     const problems = validateVocab(vocab);
     for (const step of index.steps || []) if (step.layout === 'conversation') problems.push(...validateConversation(step, index));
     for (const step of index.steps || []) if (step.layout === 'loops') problems.push(...validateLoops(step, index));
@@ -771,3 +1019,23 @@ async function boot() {
   }
 }
 boot();
+
+window.addEventListener('keydown',event=>{
+  if(event.defaultPrevented||event.isComposing||event.repeat||event.ctrlKey||event.metaKey||event.altKey||document.querySelector('dialog[open]'))return;
+  if(event.target.closest('textarea,input,select,[contenteditable]'))return;
+  const key=event.code;
+  if(key==='Escape'&&view.name!=='menu'){
+    if(view.name==='fight'&&battle&&!battle.over){
+      const pause=document.createElement('dialog');pause.className='yard-panel';
+      pause.innerHTML='<form method="dialog"><h2>Пауза</h2><button class="g-btn g-primary">Продолжить</button></form>';
+      pause.onclose=()=>pause.remove();document.body.append(pause);pause.showModal();return;
+    }
+    actions.menu();return;
+  }
+  if(view.name==='menu'&&['KeyJ','KeyI','KeyM'].includes(key)){
+    event.preventDefault();actions[{KeyJ:'diary',KeyI:'bag',KeyM:'world'}[key]]();return;
+  }
+  if(view.name==='play'&&['Space','Enter'].includes(key)&&!event.target.closest('button,a,summary')){
+    const next=root.querySelector('button.g-next');if(next){event.preventDefault();next.click()}
+  }
+});

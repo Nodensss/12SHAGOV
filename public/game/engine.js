@@ -15,6 +15,8 @@ const plain = value => value && typeof value === 'object' && !Array.isArray(valu
 export function normalizeGame(raw) {
   const game = freshGame();
   if (!plain(raw)) return game;
+  if (Number.isInteger(raw.reelReply) && raw.reelReply >= 0 && raw.reelReply < 4) game.reelReply = raw.reelReply;
+  if (Array.isArray(raw.pictures)) game.pictures=[...new Set(raw.pictures.filter(id=>typeof id==="string"&&/^[a-z0-9-]{1,60}$/.test(id)))].slice(0,100);
   if (typeof raw.variant === 'string') game.variant = raw.variant.slice(0, 80);
   if (plain(raw.chapters)) for (const [id, value] of Object.entries(raw.chapters)) {
     if (!plain(value)) continue;
