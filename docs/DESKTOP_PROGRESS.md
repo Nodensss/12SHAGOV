@@ -35,3 +35,5 @@
 21/23 — оба неподписанных exe собраны в ~/12SHAGOV-desktop/release/, 7za t пройден. Инструкции README и DESKTOP_ARCHITECTURE, снимки DESKTOP_REVIEW, измерения и способ кросс-сборки DESKTOP_TEST_REPORT. GitHub Actions в очереди; PR #3 draft. Далее 21 (433–448): проверить Windows runner, установку/повторный запуск и ссылку на Artifacts, затем 22–23 (450–498); не сливать PR. Остаток по графике и FPS указан в отчёте.
 
 06/22 — по снимку с телефона исправлена пустая скамейка в s2-yard и обеих ветках s3: step01-only-once.json, world.css, sw v34. Используется изображение 2-03-bench без интерактивных подсказок второго шага. npm test 77/77, game-background-flow, build, проверен LAN на 320×568, 390×668/844 и 1366×768. [Снимок](screens/marat.webp). Локальные exe предшествуют исправлению. Далее 21 (433–448): проверить новую Windows-сборку CI.
+
+21 — CI 52794336162: запуск Electron успешен; после упаковки electron-builder запросил GH_TOKEN для публикации, Artifacts 0. package.json: --publish never, только Actions Artifacts. Далее 21 (433–448): проверить установку и артефакт нового запуска, затем 22–23 (450–498).

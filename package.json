@@ -13,7 +13,7 @@
     "content": "python3 scripts/import_content.py --help",
     "desktop:dev": "electron .",
     "desktop:test": "electron . --yard-test",
-    "desktop:build": "npm run build && electron-builder --win --x64"
+    "desktop:build": "npm run build && electron-builder --win --x64 --publish never"
   },
   "engines": {
     "node": ">=22"
